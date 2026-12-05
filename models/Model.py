@@ -4,7 +4,7 @@ import json
 import sqlite3
 import re
 import pandas as pd
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta, date, time
 import threading
 from urllib.parse import urlencode
 from supabase import create_client
@@ -1535,12 +1535,17 @@ class Contract:
         """
         Return (days, hours, salary) earned under a single rate row, following
         the rules for each rate type:
-          Daily    -> amount * number of days worked
+          Daily    -> pro-rated by hours worked.
+                      Full day = 8 hrs = full daily rate.
+                      Half day = 4 hrs = half daily rate.
+                      Any other hour count -> (hours / 8) * daily_rate.
           Hourly   -> amount * total hours captured
           Monthly  -> fixed amount (paid once attendance exists)
           Per Job  -> fixed amount for that job
           Contract -> fixed amount for that contract
         """
+        STANDARD_HOURS = 8.0   # hours in a full working day
+
         att   = self._attendance_for_rate(rate.get('rate_id'))
         days  = len(att)
         hours = sum(float(a.get('hours_worked', 0) or 0) for a in att)
@@ -1551,7 +1556,12 @@ class Contract:
 
         rtype = str(rate.get('rate_type', '')).strip().lower()
         if rtype == 'daily':
-            salary = amount * days
+            # Each day is worth (hours_worked / 8) * daily_rate so short days
+            # and half days are automatically pro-rated.
+            salary = sum(
+                (float(a.get('hours_worked', STANDARD_HOURS) or STANDARD_HOURS) / STANDARD_HOURS) * amount
+                for a in att
+            )
         elif rtype == 'hourly':
             salary = amount * hours
         elif rtype in ('monthly', 'weekly', 'per job', 'contract'):
@@ -1728,18 +1738,62 @@ class StaffAttendence:
 
         rate_choice = st.radio(label='Select Rate / Job', options=rate_labels, key=f"rate_choice_{staff_id}")
 
-        d_col, h_col, s_col = st.columns(3, border=False)
-        with d_col:
-            st.date_input("Captured Date", datetime.today(), format="DD-MM-YYYY", key=f"capt_date_{staff_id}")
-        with h_col:
-            st.number_input("Total Hours", min_value=1, key=f"tot_hours_{staff_id}", value=int(8), max_value=24)
-        with s_col:
-            st.selectbox(label='Status', options=['Paid', 'Unpaid'], index=1, key=f'status_choice_{staff_id}')
-
         selected_rate = rate_map.get(rate_choice, active_rates[0])
+        rtype_sel = str(selected_rate.get('rate_type', '')).strip().lower()
+
+        # ── Date ─────────────────────────────────────────────────────────────
+        st.date_input("Captured Date", datetime.today(), format="DD-MM-YYYY", key=f"capt_date_{staff_id}")
+
+        # ── Half-day checkbox ─────────────────────────────────────────────────
+        half_day = st.checkbox(
+            "Half Day",
+            key=f"half_day_{staff_id}",
+            help="Tick if the worker did a half day (4 hours, half daily rate).",
+        )
+
+        # ── Time-in / Time-out (only shown for Daily rates) ───────────────────
+        STANDARD_HOURS = 8      # full working day hours (after 1 hr lunch)
+        LUNCH_BREAK    = 1      # hours deducted for lunch
+        WORK_START     = time(8,  0)
+        WORK_END       = time(17, 0)
+
+        if rtype_sel == 'daily':
+            if half_day:
+                # Half-day: fixed 4 hours, no time pickers needed
+                hours_worked = 4.0
+                st.info("Half day selected — 4 hours will be captured.")
+            else:
+                ti_col, to_col, hw_col = st.columns(3)
+                with ti_col:
+                    time_in  = st.time_input("Time In",  value=WORK_START, key=f"time_in_{staff_id}",  step=300)
+                with to_col:
+                    time_out = st.time_input("Time Out", value=WORK_END,   key=f"time_out_{staff_id}", step=300)
+                with hw_col:
+                    # Auto-calculate: (time_out - time_in) minus 1 hr lunch, min 0
+                    dt_in  = datetime.combine(datetime.today(), time_in)
+                    dt_out = datetime.combine(datetime.today(), time_out)
+                    raw_hours = max((dt_out - dt_in).total_seconds() / 3600.0, 0.0)
+                    hours_worked = max(raw_hours - LUNCH_BREAK, 0.0)
+                    # Clamp to reasonable working day (not more than 12 hrs net)
+                    hours_worked = min(hours_worked, 12.0)
+                    st.metric("Total Hours", f"{hours_worked:.1f} hrs")
+        else:
+            # Hourly / fixed rates: keep the original number input
+            if half_day:
+                hours_worked = 4.0
+                st.info("Half day selected — 4 hours will be captured.")
+            else:
+                hours_worked = float(
+                    st.number_input("Total Hours", min_value=0.5, value=8.0, step=0.5,
+                                    format="%0.1f", key=f"tot_hours_{staff_id}")
+                )
+
+        st.selectbox(label='Status', options=['Paid', 'Unpaid'], index=1, key=f'status_choice_{staff_id}')
+
         self.rate_data['att_date']     = st.session_state.get(f"capt_date_{staff_id}").isoformat()
         self.rate_data['status']       = st.session_state.get(f'status_choice_{staff_id}')
-        self.rate_data['hours_worked'] = st.session_state.get(f"tot_hours_{staff_id}")
+        # DB column is integer — round to nearest whole hour before saving.
+        self.rate_data['hours_worked'] = int(round(hours_worked))
         self.rate_data['rate_id']      = selected_rate.get('rate_id')
         self.rate_data.pop('_no_rate', None)  # clear any previous no-rate flag
 
@@ -1775,6 +1829,104 @@ class StaffAttendence:
             .execute()
         init_att_reg()
         return len(unpaid)
+
+    def _day_cost(self, att_row, rate_lookup: dict) -> float:
+        """Return the monetary value of a single attendance row.
+
+        rate_lookup: dict  rate_id -> rate record (built once by the caller).
+        Rules mirror Contract.calc_rate_earnings:
+          Daily   -> (hours_worked / 8) * daily_rate  (pro-rated; half day = 0.5)
+          Hourly  -> rate_amount × hours_worked
+          Monthly / Weekly / Per Job / Contract -> full rate_amount
+            (the first attendance row of a fixed rate 'uses up' the whole
+             amount; subsequent rows of the same fixed rate cost 0 so the
+             amount is not double-counted when allocating partial payments.)
+        """
+        STANDARD_HOURS = 8.0
+        rate  = rate_lookup.get(att_row.get('rate_id'), {})
+        rtype = str(rate.get('rate_type', '')).strip().lower()
+        try:
+            amount = float(rate.get('amount', 0) or 0)
+        except (TypeError, ValueError):
+            amount = 0.0
+        try:
+            hours = float(att_row.get('hours_worked', STANDARD_HOURS) or STANDARD_HOURS)
+        except (TypeError, ValueError):
+            hours = STANDARD_HOURS
+
+        if rtype == 'daily':
+            return (hours / STANDARD_HOURS) * amount
+        elif rtype == 'hourly':
+            return amount * hours
+        else:
+            # Fixed rate (monthly, weekly, per job, contract): full amount
+            return amount
+
+    def mark_days_paid_up_to(self, amount: float) -> tuple:
+        """Pay unpaid attendance days oldest-first up to *amount*.
+
+        Each day is fully marked Paid only when the running total of its cost
+        can still be covered by the remaining budget.  Days that cannot be
+        covered are left Unpaid so they continue to appear in the next salary.
+
+        Returns (days_marked, amount_used, amount_remaining).
+        """
+        unpaid = self.get_unpaid_days()
+        if not unpaid or amount <= 0:
+            return 0, 0.0, float(amount)
+
+        # Sort oldest first so earliest worked days are settled first.
+        unpaid_sorted = sorted(unpaid, key=lambda a: str(a.get('att_date', '')))
+
+        # Build a rate lookup for fast access.
+        staff_id = self.staff.get('user_id')
+        rate_lookup = {
+            r.get('rate_id'): r
+            for r in st.session_state.get('init_staffrate', [])
+            if r.get('staff_id') == staff_id
+        }
+
+        # For fixed-rate types (monthly, etc.) we only charge the full amount
+        # once — track which rate_ids have already been counted.
+        fixed_rate_types = {'monthly', 'weekly', 'per job', 'contract'}
+        charged_fixed = set()
+
+        remaining = float(amount)
+        days_marked = 0
+        amount_used = 0.0
+
+        for att in unpaid_sorted:
+            rate = rate_lookup.get(att.get('rate_id'), {})
+            rtype = str(rate.get('rate_type', '')).strip().lower()
+            rate_id = att.get('rate_id')
+
+            if rtype in fixed_rate_types:
+                if rate_id in charged_fixed:
+                    # Already charged the fixed amount; this extra row costs 0.
+                    cost = 0.0
+                else:
+                    cost = self._day_cost(att, rate_lookup)
+                    charged_fixed.add(rate_id)
+            else:
+                cost = self._day_cost(att, rate_lookup)
+
+            if cost > remaining + 0.001:   # +0.001 for floating-point tolerance
+                # Cannot afford this day — stop here; leave it and all later
+                # days unpaid so they roll forward.
+                break
+
+            # Mark this single row as Paid.
+            att_id = att.get('att_id')
+            supabase.table('StaffAttendance').update({'status': 'Paid'})\
+                .eq('att_id', att_id).execute()
+            remaining   -= cost
+            amount_used += cost
+            days_marked += 1
+
+        if days_marked > 0:
+            init_att_reg()
+
+        return days_marked, round(amount_used, 2), round(remaining, 2)
 
     def get_days(self):
         att_list = []
@@ -2149,12 +2301,13 @@ class StaffPayment:
         if loan > 0:
             self._apply_loan_repayment(loan)
 
-        # Mark all currently-unpaid worked days as Paid so they become historic
-        # and no longer count toward the summary / next salary.
+        # Mark attendance days as Paid, oldest first, up to the gross amount
+        # captured.  Days beyond what the payment covers stay Unpaid and roll
+        # forward to the next salary computation.
         try:
-            StaffAttendence(staff=self.staff).mark_all_paid()
+            StaffAttendence(staff=self.staff).mark_days_paid_up_to(gross)
         except Exception as e:
-            print(f"[create_payment] mark_all_paid failed: {e}")
+            print(f"[create_payment] mark_days_paid_up_to failed: {e}")
 
         init_payments()
         return (result.data or [payload])[0]

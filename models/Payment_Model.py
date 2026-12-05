@@ -53,10 +53,11 @@ class PaymentManager:
         ]
 
     def invoices_needing_payment(self):
-        """Invoices that have not been fully paid (outstanding > 0)."""
+        """Invoices that have not been fully paid (outstanding > 0 AND status != complete)."""
         return [
             i for i in st.session_state.invoice_summary
             if float(i.get("out_amount", 0) or 0) > 0
+            and str(i.get("inv_status", "")).strip().lower() != "complete"
         ]
 
     def _quote_label(self, q):
