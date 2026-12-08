@@ -157,21 +157,12 @@ class Qoute_Manager:
         waiting    = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'waiting')
         inprogress = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'inprogress')
         invoiced   = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'invoiced')
-        overdue = 0
-        for q in all_q:
-            det = self.get_qout_details(q.get('inv_numb'))
-            due = det.get('inv_duedate') if det else None
-            if due:
-                try:
-                    if date.fromisoformat(str(due)[:10]) < today:
-                        overdue += 1
-                except (ValueError, TypeError):
-                    pass
+        overdue    = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'overdue')
 
         c1, c2, c3, c4 = st.columns(4)
         with c1: st.metric("⏳ Waiting", waiting)
         with c2: st.metric("🚧 In Progress", inprogress)
-        with c3: st.metric("⚠️ Overdue", overdue)
+        with c3: st.metric("🔴 Overdue", overdue)
         with c4: st.metric("✅ Invoiced", invoiced)
         st.markdown("<hr style='border:1px solid #d1d5db; margin:0.5rem 0;'>", unsafe_allow_html=True)
 
@@ -218,7 +209,7 @@ class Qoute_Manager:
             except (ValueError, TypeError):
                 pass
 
-        if is_overdue:
+        if is_overdue or status == "overdue":
             badge_colour, badge_label = "#b91c1c", "🔴 OVERDUE"
         elif status == "inprogress":
             badge_colour, badge_label = "#d97706", "🟠 IN PROGRESS"

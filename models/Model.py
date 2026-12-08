@@ -208,6 +208,54 @@ def init_data():
     st.session_state._items_idx          = {}
     for item in st.session_state.items_details:
         st.session_state._items_idx.setdefault(item['inv_numb'], []).append(item)
+    # Mark any quotations older than 31 days as Overdue
+    mark_overdue_quotations()
+
+def mark_overdue_quotations():
+    """Check every active quotation's inv_date. If it is older than 31 days
+    and still in a Waiting or Inprogress state, update its status to Overdue
+    both in Supabase and in the local session-state list."""
+    today     = date.today()
+    cutoff    = today - timedelta(days=31)
+    to_update = []
+
+    for det in st.session_state.invoice_details:
+        inv_numb = det.get("inv_numb")
+        inv_date_raw = det.get("inv_date")
+        if not inv_date_raw:
+            continue
+        try:
+            inv_date = date.fromisoformat(str(inv_date_raw)[:10])
+        except (ValueError, TypeError):
+            continue
+
+        if inv_date > cutoff:
+            continue   # not old enough
+
+        # Only mark quotations that are still open (not invoiced / overdue already)
+        qout = st.session_state._qout_summary_idx.get(inv_numb)
+        if not qout:
+            continue
+        status = str(qout.get("status", "")).lower()
+        if status in ("waiting", "inprogress"):
+            to_update.append(inv_numb)
+
+    if to_update:
+        # Batch update Supabase – one call per record (Supabase JS SDK doesn't
+        # support multi-row updates with different values in one call)
+        for inv_numb in to_update:
+            supabase.table("QouteSummary").update({"status": "Overdue"}).eq("inv_numb", inv_numb).execute()
+
+        # Reflect the change in the local session-state lists immediately so
+        # the UI shows the correct status without a full reload
+        for q in st.session_state.qouteSummary:
+            if q.get("inv_numb") in to_update:
+                q["status"] = "Overdue"
+
+        # Rebuild the index to pick up the status changes
+        st.session_state._qout_summary_idx = {
+            q["inv_numb"]: q for q in st.session_state.qouteSummary
+        }
 
 def qoutSummary():
     st.session_state.qouteSummary = supabase.table("QouteSummary")\

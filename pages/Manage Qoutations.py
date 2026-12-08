@@ -18,8 +18,23 @@ def qouteTable(df):
     df["payed_amount"] = df["payed_amount"].apply(fmt_currency)
     df["total_amount"] = df["total_amount"].apply(fmt_currency)
     df["oust_amount"]  = df["oust_amount"].apply(fmt_currency)
+
+    def _row_style(row):
+        status = str(row.get("status", "")).lower()
+        if status == "overdue":
+            colour = "color: #b91c1c; font-weight: 600;"      # red
+        elif status == "inprogress":
+            colour = "color: #1d4ed8; font-weight: 600;"      # blue
+        elif status == "waiting":
+            colour = "color: #374151;"                         # neutral
+        else:
+            colour = ""
+        return [colour] * len(row)
+
+    styled = df.style.apply(_row_style, axis=1)
+
     st.dataframe(
-        df,
+        styled,
         hide_index=True,
         width="stretch",
         column_config={
@@ -51,10 +66,12 @@ def quotation_list():
         waiting    = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'waiting')
         inprogress = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'inprogress')
         invoiced   = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'invoiced')
-        c1, c2, c3 = st.columns(3)
+        overdue    = sum(1 for q in all_q if str(q.get('status', '')).lower() == 'overdue')
+        c1, c2, c3, c4 = st.columns(4)
         with c1: st.metric("⏳ Waiting", waiting)
         with c2: st.metric("🚧 In Progress", inprogress)
-        with c3: st.metric("✅ Invoiced", invoiced)
+        with c3: st.metric("🔴 Overdue", overdue)
+        with c4: st.metric("✅ Invoiced", invoiced)
         st.markdown("<hr style='border:1px solid #d1d5db; margin:0.5rem 0 1rem 0;'>", unsafe_allow_html=True)
 
         # Exclude invoiced quotations from the summary list view

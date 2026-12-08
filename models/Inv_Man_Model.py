@@ -414,86 +414,247 @@ class InvManager:
             unsafe_allow_html=True,
         )
 
-        # Reuse InvQouteUI in edit mode (edit_qout_inv is already populated)
-        inv_ui = InvQouteUI()
-        inv_ui.gen_ui(gen_message="💾 Save Invoice")
+        # Build a GAS URL that regenerates the invoice document for this number.
+        # We use menue=updateInvoice so GAS PATCHes the existing InvoiceSummary row
+        # instead of inserting a new one (which would cause a duplicate-key error).
+        gas_url = (
+            "https://script.google.com/macros/s/"
+            "AKfycbw5AToPOc7vpUhNGLLQ-9SEaWiXTXkBRDny8AiLBPwgUwCV"
+            "KsLwqrAJWkjOUVhZd7k9qA/exec?option=supabaseDB&menue=updateInvoice&invNumb="
+            + str(inv_numb)
+        )
 
-        # Intercept the submit: instead of insert, do update
-        # This is handled by overriding submit via the save button below
-        if st.session_state.get("finalise_details"):
-            if st.button("💾 Confirm Save", type="primary", key="confirm_save_inv"):
-                self._save_edit_inv()
+        # Reuse InvQouteUI in edit mode (edit_qout_inv is already populated).
+        # Pass the GAS URL so gen_ui's summary step uses it, but we intercept
+        # the finalise button ourselves below and replace it with "Generate Invoice".
+        inv_ui = InvQouteUI(invQouteUrl=gas_url.rsplit(str(inv_numb), 1)[0])
 
+        # We override gen_ui's Step 2 (summary + finalise) so we can swap the
+        # "Finalise Details" button for "Generate Invoice" and drop "Confirm Save".
+        if st.session_state.get("results_status", False):
+            # Step 3 — show the result card then exit edit mode
+            self._print_inv_update_result()
+            if st.button("✖ Close", key="close_edit_inv_result"):
+                self._exit_edit_mode()
+            return
+
+        if st.session_state.get("finalise_details", False):
+            # Step 2 — summary view with our custom action buttons
+            inv_ui.summary()
+
+            col_edit, col_generate, col_cancel = st.columns([1, 1, 1])
+            with col_edit:
+                if st.button("✏️ Edit Details", use_container_width=True, key="edit_details_inv"):
+                    # Restore form values and go back to Step 1
+                    for key in ("Invto", "cust_tax", "email", "contnumb", "adr",
+                                "custtype", "Invnumb", "date", "duedate", "order_number"):
+                        st.session_state[key] = st.session_state.get(key)
+                    st.session_state.edit_qout_inv = {
+                        "Invto":        st.session_state.get("Invto"),
+                        "cust_tax":     st.session_state.get("cust_tax"),
+                        "email":        st.session_state.get("email"),
+                        "contnumb":     st.session_state.get("contnumb"),
+                        "adr":          st.session_state.get("adr"),
+                        "custtype":     st.session_state.get("custtype"),
+                        "Invnumb":      st.session_state.get("Invnumb"),
+                        "date":         st.session_state.get("date"),
+                        "duedate":      st.session_state.get("duedate"),
+                        "order_number": st.session_state.get("order_number"),
+                    }
+                    st.session_state.finalise_details = False
+                    st.session_state._editing_draft = True
+                    st.rerun()
+            with col_generate:
+                if st.button("🔄 Generate Invoice", type="primary",
+                             use_container_width=True, key="generate_inv_btn"):
+                    self._save_and_regenerate_inv(gas_url)
+            with col_cancel:
+                if st.button("✖ Cancel", use_container_width=True, key="cancel_inv_summary"):
+                    st.session_state.finalise_details = False
+                    st.rerun()
+            return
+
+        # Step 1 — the edit form
+        inv_ui.gen_ui(gen_message="📋 Review Invoice")
+
+        # "Cancel Edit" sits below the form at all times
         cancel_col, _ = st.columns([1, 4])
         with cancel_col:
             if st.button("✖ Cancel Edit", key="cancel_edit_inv"):
-                st.session_state.update_invoice  = False
-                st.session_state.editing_invoice = False
-                st.session_state.pop("_editing_inv_numb", None)
-                st.session_state.pop("_editing_inv_totals", None)
-                st.session_state.edit_qout_inv = {}
-                st.rerun()
+                self._exit_edit_mode()
 
-    def _save_edit_inv(self):
-        """Persist edited invoice details/items/totals to Supabase."""
+    def _print_inv_update_result(self):
+        """Display the invoice-updated result card with correct heading and hyperlinks."""
+        st.success("✅ Invoice Updated")
+
+        data = st.session_state.get("qoute_results")
+        if data is None or (hasattr(data, "empty") and data.empty):
+            return
+
+        # Normalise to a plain dict
+        if hasattr(data, "to_dict"):
+            row = data.iloc[0].to_dict() if not data.empty else {}
+        else:
+            row = data
+
+        inv_numb   = row.get("inv_numb",   "—")
+        inv_name   = row.get("inv_name",   row.get("inv_to", "—"))
+        inv_status = row.get("inv_status", "—")
+        inv_doc    = row.get("inv_doc",    "")
+        inv_pdf    = row.get("inv_pdf",    "")
+
+        with st.container(border=True):
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown(f"**Invoice No:** `{inv_numb}`")
+                st.markdown(f"**Name:** {inv_name}")
+                st.markdown(f"**Status:** {inv_status}")
+            with c2:
+                if inv_doc:
+                    st.markdown(f"📝 [Open Document]({inv_doc})")
+                else:
+                    st.markdown("📝 Doc: —")
+                if inv_pdf:
+                    st.markdown(f"📄 [Open PDF]({inv_pdf})")
+                else:
+                    st.markdown("📄 PDF: —")
+
+    def _exit_edit_mode(self):
+        """Clean up all edit-mode session state and return to the invoice list."""
+        for key in ("update_invoice", "editing_invoice", "finalise_details",
+                    "results_status", "_editing_inv_numb", "_editing_inv_totals",
+                    "_editing_draft", "qoute_results"):
+            st.session_state.pop(key, None)
+        st.session_state.update_invoice  = False
+        st.session_state.editing_invoice = False
+        st.session_state.edit_qout_inv   = {}
+        st.rerun()
+
+    def _save_and_regenerate_inv(self, gas_url: str):
+        """
+        1. Update InvoiceDetails / Items / Totals / InvoiceSummary in Supabase.
+        2. Call GAS to regenerate the PDF/Doc.
+        3. Write the new PDF/Doc links back to InvoiceSummary.
+        The invoice number (primary key) is never changed.
+        """
+        # Read from the snapshot taken when "Review Invoice" was clicked
+        sub      = st.session_state.get("_submission", {})
         inv_numb = st.session_state.get("_editing_inv_numb")
-        items = []
-        for _, row in st.session_state.material_df.iterrows():
-            items.append({
+        items_df = sub.get("material_df", st.session_state.material_df)
+
+        if not inv_numb:
+            st.error("❌ Invoice number is missing — please close and reopen the editor.")
+            return
+
+        # ── Build payloads (inv_numb excluded from updates — it's the PK) ─
+        items = [
+            {
                 "inv_numb":         int(inv_numb),
                 "item_description": row["Description"],
                 "unit_price":       float(row["Unit price"]),
                 "quantity":         int(row["Quantity"]),
                 "total_price":      float(row["Total amount"]),
-            })
+            }
+            for _, row in items_df.iterrows()
+        ]
 
-        inv_details = {
-            "inv_to":       st.session_state.get("Invto"),
-            "inv_duedate":  st.session_state.get("duedate").isoformat() if st.session_state.get("duedate") else None,
-            "cust_email":   st.session_state.get("email"),
-            "cust_numb":    st.session_state.get("contnumb"),
-            "cust_address": st.session_state.get("adr"),
-            "cust_tax":     int(st.session_state.get("cust_tax") or 0),
-            "order_number": st.session_state.get("order_number") or None,
+        inv_details_upd = {
+            "inv_to":       sub.get("Invto"),
+            "inv_duedate":  sub.get("duedate").isoformat() if sub.get("duedate") else None,
+            "cust_email":   sub.get("email"),
+            "cust_numb":    sub.get("contnumb"),
+            "cust_address": sub.get("adr"),
+            "cust_tax":     int(sub.get("cust_tax") or 0),
+            "order_number": sub.get("order_number") or None,
         }
 
-        new_total = float(st.session_state.get("tot_bal", 0))
-        paid      = float(st.session_state.get("_editing_inv_totals", {}).get("paid_amount") or 0)
-        total_upd = {
-            "total_balance":    new_total,
-            "total_inctax":     float(st.session_state.get("tax_input", 0)),
-            "total_lessdisc":   float(st.session_state.get("less_disc", 0)),
-            "sub_total":        float(st.session_state.get("sub_tot", 0)),
-            "deposit":          float(st.session_state.get("dep_input", 0)),
-            "installation_cost":float(st.session_state.get("inst_cost_input", 0)),
-            "discount":         float(st.session_state.get("discount_input_value", 0)),
+        new_total = float(sub.get("tot_bal") or 0)
+        paid      = float(
+            (st.session_state.get("_editing_inv_totals") or {}).get("paid_amount") or 0
+        )
+        totals_upd = {
+            "total_balance":     new_total,
+            "total_inctax":      float(sub.get("tax_input") or 0),
+            "total_lessdisc":    float(sub.get("less_disc") or 0),
+            "sub_total":         float(sub.get("sub_tot") or 0),
+            "deposit":           float(sub.get("dep_input") or 0),
+            "installation_cost": float(sub.get("inst_cost_input") or 0),
+            "discount":          float(sub.get("discount_input_value") or 0),
         }
 
         try:
-            with st.spinner("💾 Saving changes..."):
-                supabase.table("InvoiceDetails").update(inv_details).eq("inv_numb", inv_numb).execute()
+            # ── Step 1: persist all changes to Supabase ───────────────────
+            with st.spinner("💾 Updating invoice details..."):
+                supabase.table("InvoiceDetails").update(inv_details_upd)\
+                    .eq("inv_numb", inv_numb).execute()
+
                 supabase.table("Items").delete().eq("inv_numb", inv_numb).execute()
                 supabase.table("Items").insert(items).execute()
-                supabase.table("Totals").update(total_upd).eq("inv_numb", inv_numb).execute()
-                # Recalculate outstanding
-                out_amount = new_total - paid
+
+                supabase.table("Totals").update(totals_upd)\
+                    .eq("inv_numb", inv_numb).execute()
+
+                out_amount = max(new_total - paid, 0)
                 supabase.table("InvoiceSummary").update({
                     "total_amount": new_total,
                     "out_amount":   out_amount,
                 }).eq("inv_numb", inv_numb).execute()
 
-            st.success(f"✅ Invoice #{inv_numb} updated successfully.")
+            # ── Step 2: call GAS to regenerate the PDF/Doc ────────────────
+            with st.spinner("⏳ Regenerating invoice document... Please wait."):
+                gas_resp = requests.get(gas_url, timeout=120)
+
+            print(f"[GAS regen] status={gas_resp.status_code}")
+            print(f"[GAS regen] body={gas_resp.text[:500]}")
+
+            if gas_resp.status_code != 200:
+                st.error(
+                    f"❌ Document server returned HTTP {gas_resp.status_code}. "
+                    f"Invoice data was saved — open the invoice in Manage Invoices to retry."
+                )
+                return
+
+            raw = gas_resp.text.strip()
+            if not raw:
+                st.error(
+                    "❌ Document server returned an empty response. "
+                    "Invoice data was saved — open the invoice in Manage Invoices to retry."
+                )
+                return
+
+            try:
+                parsed = json.loads(raw)
+            except json.JSONDecodeError as je:
+                st.error(f"❌ Could not parse the server response: {je}\n\nRaw: {raw[:300]}")
+                return
+
+            # ── Step 3: write new PDF/Doc links back to InvoiceSummary ────
+            if isinstance(parsed, dict):
+                link_upd = {}
+                if parsed.get("inv_pdf"):
+                    link_upd["inv_pdf"] = parsed["inv_pdf"]
+                if parsed.get("inv_doc"):
+                    link_upd["inv_doc"] = parsed["inv_doc"]
+                if link_upd:
+                    with st.spinner("🔗 Updating document links..."):
+                        supabase.table("InvoiceSummary").update(link_upd)\
+                            .eq("inv_numb", inv_numb).execute()
+
+            # ── Done — show result card then clean up ─────────────────────
             self.update_database()
-            st.session_state.update_invoice  = False
-            st.session_state.editing_invoice = False
+            st.session_state.qoute_results   = pd.DataFrame([parsed])
+            st.session_state.results_status  = True
             st.session_state.finalise_details = False
-            st.session_state.pop("_editing_inv_numb", None)
-            st.session_state.pop("_editing_inv_totals", None)
-            st.session_state.edit_qout_inv = {}
             st.rerun()
+
+        except requests.exceptions.Timeout:
+            st.error(
+                "❌ The request to the document server timed out. "
+                "Invoice data was saved — open the invoice in Manage Invoices to retry."
+            )
         except Exception as e:
-            st.error(f"Failed to save invoice: {e}")
-            print(f"[edit_inv] save error: {e}")
+            st.error(f"❌ An unexpected error occurred: {e}")
+            print(f"[_save_and_regenerate_inv] error: {e}")
 
     def update_inv_payment(self, inv, action_key):
         """Inline payment capture form — records a new payment against the invoice."""
