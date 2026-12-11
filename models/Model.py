@@ -213,8 +213,10 @@ def init_data():
 
 def mark_overdue_quotations():
     """Check every active quotation's inv_date. If it is older than 31 days
-    and still in a Waiting or Inprogress state, update its status to Overdue
-    both in Supabase and in the local session-state list."""
+    and still in a Waiting state, update its status to Overdue both in
+    Supabase and in the local session-state list.
+    InProgress quotations are intentionally excluded — they must not be
+    downgraded to Overdue regardless of age."""
     today     = date.today()
     cutoff    = today - timedelta(days=31)
     to_update = []
@@ -237,7 +239,7 @@ def mark_overdue_quotations():
         if not qout:
             continue
         status = str(qout.get("status", "")).lower()
-        if status in ("waiting", "inprogress"):
+        if status == "waiting":
             to_update.append(inv_numb)
 
     if to_update:
