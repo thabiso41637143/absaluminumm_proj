@@ -16,6 +16,7 @@ The system allows authorized users to:
 - Manage existing quotations
 - Convert quotations into invoices
 - Create and manage invoices
+- Maintain a grouped item/price catalogue and start invoices from it
 - Track payments and outstanding balances
 - Manage quotation and invoice documents
 - Schedule jobs using a job calendar
@@ -41,6 +42,21 @@ The application is designed to be lightweight, cost-effective, and suitable for 
 - Generate quotation PDFs
 - Track quotation status
 - Convert quotations into invoices
+
+### Items (Product Catalogue)
+
+The **Items** page maintains a reusable price list for products such as Staple Doors, Sliding Doors, Windows, and Folding Doors.
+
+- Add, update, view, and delete catalogue items
+- Items are grouped in the database (Windows, Doors, Sliding Doors, Folding Doors, and any custom groups you create)
+- Filter the item table by group and search by code, description, system, or casement
+- Each item stores code, description, length, width, price, quantity, system, casement, and a sketch link
+- Download the filtered item list as CSV
+- Select catalogue items (with quantities) and push them straight into a new invoice or quotation
+
+> **Setup:** the page requires the `ItemGroups` and `ItemCatalogue` tables. Run
+> `supabase/migrations/20250901000000_create_item_catalogue.sql` in the Supabase SQL Editor once before first use.
+> These tables are separate from the existing `Items` table, which stores the line items of a specific quotation/invoice.
 
 ### Invoicing
 
@@ -242,6 +258,33 @@ InvoiceDetails
 ├── unit_price
 ├── quantity
 └── total_amount
+```
+
+### Item Catalogue
+
+The product/price catalogue used by the Items page:
+
+```text
+ItemGroups
+├── group_id
+├── group_name
+├── sort_order
+└── created_at
+
+ItemCatalogue
+├── item_id
+├── group_id
+├── code
+├── description
+├── length_mm
+├── width_mm
+├── price
+├── quantity
+├── system
+├── casement
+├── sketch
+├── created_at
+└── updated_at
 ```
 
 ### Invoice Summary
@@ -638,6 +681,16 @@ Before deploying a new version, test the following workflows:
 - [ ] Edit job
 - [ ] Delete job
 - [ ] View scheduled jobs
+
+### Items
+
+- [ ] Create a new group
+- [ ] Add an item with code, description, dimensions, price, and quantity
+- [ ] View items and filter by group
+- [ ] Search items by code / description / system / casement
+- [ ] Update an item (description, price, quantity, and other fields)
+- [ ] Delete one or more items
+- [ ] Push selected items into a new invoice or quotation
 
 ### Database
 

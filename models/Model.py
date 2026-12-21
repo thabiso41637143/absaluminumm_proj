@@ -187,6 +187,82 @@ def get_invoice_details():
 def get_items():
     st.session_state.items_details = supabase.table("Items").select("*").execute().data
 
+def get_item_groups():
+    """Load the item-catalogue groups (Windows, Doors, Sliding Doors, ...).
+
+    Fails soft: if the ItemGroups table has not been created yet (the
+    supabase/migrations/20250901000000_create_item_catalogue.sql migration
+    has not been run), the app keeps working with an empty group list.
+    """
+    try:
+        st.session_state.item_groups = (
+            supabase.table("ItemGroups").select("*").order("sort_order").execute().data or []
+        )
+        st.session_state.item_groups_ready = True
+    except Exception as ex:
+        print(f"[get_item_groups] error: {ex}")
+        st.session_state.item_groups = []
+        st.session_state.item_groups_ready = False
+
+def get_item_catalogue():
+    """Load the reusable product/price catalogue (distinct from the Items
+    table, which stores line items of a specific quotation/invoice)."""
+    try:
+        st.session_state.item_catalogue = (
+            supabase.table("ItemCatalogue").select("*").order("code").execute().data or []
+        )
+        st.session_state.item_catalogue_ready = True
+    except Exception as ex:
+        print(f"[get_item_catalogue] error: {ex}")
+        st.session_state.item_catalogue = []
+        st.session_state.item_catalogue_ready = False
+
+def get_item_systems():
+    """Load all ItemSystems rows (item_id + systems_ref_id + price).
+    Joined with Systems so callers have system_name and spec available."""
+    try:
+        st.session_state.item_systems = (
+            supabase.table("ItemSystems")
+            .select("*, Systems(system_name, spec)")
+            .order("systems_ref_id")
+            .execute().data or []
+        )
+        st.session_state.item_systems_ready = True
+    except Exception as ex:
+        print(f"[get_item_systems] error: {ex}")
+        st.session_state.item_systems = []
+        st.session_state.item_systems_ready = False
+
+def get_systems_master():
+    """Load the Systems master table (brand definitions)."""
+    try:
+        st.session_state.systems_master = (
+            supabase.table("Systems")
+            .select("*")
+            .order("system_name")
+            .execute().data or []
+        )
+        st.session_state.systems_master_ready = True
+    except Exception as ex:
+        print(f"[get_systems_master] error: {ex}")
+        st.session_state.systems_master = []
+        st.session_state.systems_master_ready = False
+
+def get_item_sales():
+    """Load ItemSales summary (fails soft if table not yet created)."""
+    try:
+        st.session_state.item_sales = (
+            supabase.table("ItemSales")
+            .select("*")
+            .order("created_at", desc=True)
+            .execute().data or []
+        )
+        st.session_state.item_sales_ready = True
+    except Exception as ex:
+        print(f"[get_item_sales] error: {ex}")
+        st.session_state.item_sales = []
+        st.session_state.item_sales_ready = False
+
 def get_invoice_summary():
     st.session_state.invoice_summary = supabase.table("InvoiceSummary").select("*").execute().data
 
@@ -201,6 +277,11 @@ def init_data():
     get_items()
     get_invoice_summary()
     get_customer_category()
+    get_item_groups()
+    get_item_catalogue()
+    get_item_systems()
+    get_systems_master()
+    get_item_sales()
     # Build O(1) lookup indexes so callers don't have to linear-scan the lists.
     st.session_state._qout_summary_idx   = {q['inv_numb']: q for q in st.session_state.qouteSummary}
     st.session_state._inv_details_idx    = {d['inv_numb']: d for d in st.session_state.invoice_details}
@@ -208,6 +289,25 @@ def init_data():
     st.session_state._items_idx          = {}
     for item in st.session_state.items_details:
         st.session_state._items_idx.setdefault(item['inv_numb'], []).append(item)
+    # Catalogue lookup indexes (product price list — not invoice line items)
+    st.session_state._catalogue_idx      = {i.get('item_id'): i for i in st.session_state.item_catalogue}
+    st.session_state._group_name_idx     = {g['group_id']: g['group_name'] for g in st.session_state.item_groups}
+    st.session_state._group_items_idx    = {}
+    for item in st.session_state.item_catalogue:
+        st.session_state._group_items_idx.setdefault(item.get('group_id'), []).append(item)
+    # ItemSystems index: item_id → list of system variants
+    # The join returns nested Systems dict — flatten it for easy access.
+    st.session_state._item_systems_idx   = {}
+    for sv in st.session_state.item_systems:
+        nested = sv.get("Systems") or {}
+        sv["system_name"] = nested.get("system_name", "—")
+        sv["spec"]        = nested.get("spec", "")
+        st.session_state._item_systems_idx.setdefault(sv.get("item_id"), []).append(sv)
+    # Systems master index: systems_ref_id → system row
+    st.session_state._systems_master_idx = {
+        s["systems_ref_id"]: s
+        for s in st.session_state.systems_master
+    }
     # Mark any quotations older than 31 days as Overdue
     mark_overdue_quotations()
 

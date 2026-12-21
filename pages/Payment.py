@@ -2,6 +2,7 @@ import streamlit as st
 from models.Model import init_data, inject_css
 from models.User_Model import *
 from models.Payment_Model import *
+from models.Item_Sales_Model import ItemSalesUI, load_item_sales
 
 abs_icon = open("Images/AbsAppIcon.png", "rb").read()
 st.set_page_config(
@@ -38,8 +39,8 @@ if user.get_user():
 
     manager = PaymentManager()
 
-    summary_tab, pay_quote_tab, pay_inv_tab, full_paid_tab = st.tabs(
-        ["📊 Payment Summary", "💳 Pay Quotation", "🧾 Pay Invoice", "✅ Full Payment Summary"]
+    summary_tab, pay_quote_tab, pay_inv_tab, pay_sales_tab, full_paid_tab = st.tabs(
+        ["📊 Payment Summary", "💳 Pay Quotation", "🧾 Pay Invoice", "🛒 Pay Sale", "✅ Full Payment Summary"]
     )
 
     with summary_tab:
@@ -48,5 +49,8 @@ if user.get_user():
         manager.pay_quotation()
     with pay_inv_tab:
         manager.pay_invoice()
+    with pay_sales_tab:
+        sales_ui = ItemSalesUI()
+        sales_ui._pay_sales_tab()
     with full_paid_tab:
         manager.full_payment_summary()

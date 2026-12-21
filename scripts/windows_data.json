@@ -1,0 +1,542 @@
+[
+  {
+    "code": "PT96(A3)",
+    "description": "Window Size (900/600)",
+    "c28": 1008.55,
+    "c30": 1287.0,
+    "c34": 1537.0,
+    "c38": 1787.0,
+    "is_green": true
+  },
+  {
+    "code": "PT126(A3)",
+    "description": "Window Size (1200/600)",
+    "c28": 1160.35,
+    "c30": 1492.0,
+    "c34": 1742.0,
+    "c38": 1992.0,
+    "is_green": false
+  },
+  {
+    "code": "PT156(A3)",
+    "description": "Window Size (1500/600)",
+    "c28": 1263.85,
+    "c30": 1628.0,
+    "c34": 1878.0,
+    "c38": 2128.0,
+    "is_green": false
+  },
+  {
+    "code": "PT186(A3)",
+    "description": "Window Size(1800/600",
+    "c28": 1399.55,
+    "c30": 1798.0,
+    "c34": 2048.0,
+    "c38": 2298.0,
+    "is_green": false
+  },
+  {
+    "code": "PT216(A3)",
+    "description": "WindowSize (2100/600)",
+    "c28": 1503.05,
+    "c30": 1934.0,
+    "c34": 2184.0,
+    "c38": 2434.0,
+    "is_green": false
+  },
+  {
+    "code": "PT246(A3)",
+    "description": "Window Size (2400/600)",
+    "c28": 1599.65,
+    "c30": 2059.0,
+    "c34": 2309.0,
+    "c38": 2559.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT186",
+    "description": "Window Size (1800/600)",
+    "c28": 2003.03,
+    "c30": 2570.0,
+    "c34": 2820.0,
+    "c38": 3070.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT216",
+    "description": "Window Size (2100/600)",
+    "c28": 2104.05,
+    "c30": 2711.0,
+    "c34": 2961.0,
+    "c38": 3211.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT246",
+    "description": "Window Size (2400/600)",
+    "c28": 2203.04,
+    "c30": 2835.0,
+    "c34": 3085.0,
+    "c38": 3335.0,
+    "is_green": false
+  },
+  {
+    "code": "PT69(A3)",
+    "description": "Window Size 600/900)",
+    "c28": 1071.08,
+    "c30": 1374.0,
+    "c34": 1624.0,
+    "c38": 1874.0,
+    "is_green": false
+  },
+  {
+    "code": "PT99(A3)",
+    "description": "Window Size (900/900)",
+    "c28": 1276.05,
+    "c30": 1635.0,
+    "c34": 1885.0,
+    "c38": 2135.0,
+    "is_green": false
+  },
+  {
+    "code": "PT129(A3)",
+    "description": "Window Size (1200/900)",
+    "c28": 1447.85,
+    "c30": 1870.0,
+    "c34": 2120.0,
+    "c38": 2370.0,
+    "is_green": false
+  },
+  {
+    "code": "PT159(A3(",
+    "description": "Window Size (1500/900)",
+    "c28": 1572.05,
+    "c30": 2037.0,
+    "c34": 2287.0,
+    "c38": 2537.0,
+    "is_green": false
+  },
+  {
+    "code": "PT189(A3)",
+    "description": "Window Size (1800/900)",
+    "c28": 1771.0,
+    "c30": 2290.0,
+    "c34": 2540.0,
+    "c38": 2790.0,
+    "is_green": false
+  },
+  {
+    "code": "PT219(A3)",
+    "description": "Window Size (2100/900)",
+    "c28": 1895.02,
+    "c30": 2457.0,
+    "c34": 2707.0,
+    "c38": 2957.0,
+    "is_green": false
+  },
+  {
+    "code": "PT249(A3)",
+    "description": "Window Size (2400/900)",
+    "c28": 2011.35,
+    "c30": 2616.0,
+    "c34": 2866.0,
+    "c38": 3116.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT189(A3)",
+    "description": "Window Size (1800/900)",
+    "c28": 2471.0,
+    "c30": 3188.0,
+    "c34": 3438.0,
+    "c38": 3688.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT219(A3)",
+    "description": "Window size (2100/900)",
+    "c28": 2592.0,
+    "c30": 3354.0,
+    "c34": 3604.0,
+    "c38": 3854.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT249(A3)",
+    "description": "Window size (2400/900)",
+    "c28": 2691.0,
+    "c30": 3483.0,
+    "c34": 3733.0,
+    "c38": 3983.0,
+    "is_green": false
+  },
+  {
+    "code": "PT612(A3)",
+    "description": "Window size (600/1200)",
+    "c28": 1167.25,
+    "c30": 1499.0,
+    "c34": 1749.0,
+    "c38": 1999.0,
+    "is_green": false
+  },
+  {
+    "code": "PT912(A3)",
+    "description": "Window size (900/1200",
+    "c28": 1392.65,
+    "c30": 1794.0,
+    "c34": 2044.0,
+    "c38": 2294.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT12/12(A1)",
+    "description": "Window size (1200/1200)",
+    "c28": 2175.08,
+    "c30": 2805.0,
+    "c34": 3055.0,
+    "c38": 3305.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1512(A1)",
+    "description": "Window size (1500/1200)",
+    "c28": 2387.04,
+    "c30": 3025.0,
+    "c34": 3275.0,
+    "c38": 3525.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1812(A1)",
+    "description": "Window size (1800/1200)",
+    "c28": 2648.45,
+    "c30": 3354.0,
+    "c34": 3604.0,
+    "c38": 3854.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT2112(A1)",
+    "description": "Window size (2100/1200)",
+    "c28": 2822.01,
+    "c30": 3551.0,
+    "c34": 3801.0,
+    "c38": 4051.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT2112(A1)",
+    "description": "Window size (2400/1200)",
+    "c28": 3184.35,
+    "c30": 4123.0,
+    "c34": 4373.0,
+    "c38": 4623.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT912+(A2)",
+    "description": "window size (900/1200)",
+    "c28": 1903.25,
+    "c30": 2517.0,
+    "c34": 2767.0,
+    "c38": 3017.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT12/12+(A1)",
+    "description": "Window size (1200/1200)",
+    "c28": 2165.45,
+    "c30": 2866.0,
+    "c34": 3116.0,
+    "c38": 3366.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1512+(A1)",
+    "description": "Window size (1500/1200)",
+    "c28": 2433.04,
+    "c30": 3218.0,
+    "c34": 3468.0,
+    "c38": 3718.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT1812(A1)",
+    "description": "Window size (1800/1200)",
+    "c28": 3965.02,
+    "c30": 4971.0,
+    "c34": 5221.0,
+    "c38": 5471.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT2112(A1)",
+    "description": "Window size (2100/1200)",
+    "c28": 4106.65,
+    "c30": 5167.0,
+    "c34": 5417.0,
+    "c38": 5667.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT2412(A1)",
+    "description": "Window size (2400/1200)",
+    "c28": 4242.35,
+    "c30": 5353.0,
+    "c34": 5603.0,
+    "c38": 5853.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT615(A3)",
+    "description": "Window size (600/1500)",
+    "c28": 1877.95,
+    "c30": 2408.0,
+    "c34": 2658.0,
+    "c38": 2908.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT915(A3)",
+    "description": "Window size (900/1500)",
+    "c28": 2245.95,
+    "c30": 2885.0,
+    "c34": 3135.0,
+    "c38": 3385.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1215(A3)",
+    "description": "Window size (1200/1500)",
+    "c28": 2646.15,
+    "c30": 3354.0,
+    "c34": 3604.0,
+    "c38": 3854.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1515(A3)",
+    "description": "Window size (1500/1500)",
+    "c28": 2807.15,
+    "c30": 3577.0,
+    "c34": 3827.0,
+    "c38": 4077.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1815(A3)",
+    "description": "Window size (1800/1500)",
+    "c28": 3130.03,
+    "c30": 3990.0,
+    "c34": 4240.0,
+    "c38": 4490.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT2115(A3)",
+    "description": "Window size (2100/1500)",
+    "c28": 3552.35,
+    "c30": 4603.0,
+    "c34": 4853.0,
+    "c38": 5103.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT2415(A3)",
+    "description": "Window size (2400/1500)",
+    "c28": 3775.45,
+    "c30": 4921.0,
+    "c34": 5171.0,
+    "c38": 5421.0,
+    "is_green": false
+  },
+  {
+    "code": "PT615+(A3)",
+    "description": "Window size (600/1500)",
+    "c28": 1327.01,
+    "c30": 1764.0,
+    "c34": 2014.0,
+    "c38": 2264.0,
+    "is_green": false
+  },
+  {
+    "code": "PT915+(A3)",
+    "description": "Window size (900/1500)",
+    "c28": 1612.03,
+    "c30": 2146.0,
+    "c34": 2396.0,
+    "c38": 2646.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1215+(A3)",
+    "description": "Window size (1200/1500)",
+    "c28": 2484.0,
+    "c30": 3206.0,
+    "c34": 3456.0,
+    "c38": 3706.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1515+(A3)",
+    "description": "Window size (1500/1500)",
+    "c28": 2771.05,
+    "c30": 3589.0,
+    "c34": 3839.0,
+    "c38": 4089.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT1815(A3)",
+    "description": "Window size (1800/1500)",
+    "c28": 4467.75,
+    "c30": 5595.0,
+    "c34": 5845.0,
+    "c38": 6095.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT2115(A3)",
+    "description": "Window size (2100/1500)",
+    "c28": 4632.02,
+    "c30": 5822.0,
+    "c34": 6072.0,
+    "c38": 6322.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT2415(A3)",
+    "description": "Window size (2400/1500)",
+    "c28": 5058.85,
+    "c30": 6447.0,
+    "c34": 6697.0,
+    "c38": 6947.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT618 (A3)",
+    "description": "Window size (600/1800)",
+    "c28": 2114.85,
+    "c30": 2745.0,
+    "c34": 2995.0,
+    "c38": 3245.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT918 (A)",
+    "description": "Window size (900/1800)",
+    "c28": 2530.0,
+    "c30": 3290.0,
+    "c34": 3540.0,
+    "c38": 3790.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1218(A3)",
+    "description": "Window size (1200/1800)",
+    "c28": 3045.09,
+    "c30": 3895.0,
+    "c34": 4145.0,
+    "c38": 4395.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1518 (A2)",
+    "description": "Window size (1500/1800)",
+    "c28": 3305.01,
+    "c30": 4274.0,
+    "c34": 4524.0,
+    "c38": 4774.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1818(A2)",
+    "description": "Window size (1800/1800)",
+    "c28": 3674.25,
+    "c30": 4755.0,
+    "c34": 5005.0,
+    "c38": 5255.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT2118(A1)",
+    "description": "Window size (2100/1800)",
+    "c28": 3939.09,
+    "c30": 5133.0,
+    "c34": 5383.0,
+    "c38": 5633.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT2418(A1)",
+    "description": "Window size (2400/1800)",
+    "c28": 4197.05,
+    "c30": 5504.0,
+    "c34": 5754.0,
+    "c38": 6004.0,
+    "is_green": false
+  },
+  {
+    "code": "PT618 +(A3)",
+    "description": "Window size (600/1800)",
+    "c28": 1572.05,
+    "c30": 2101.0,
+    "c34": 2351.0,
+    "c38": 2601.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT918 +(A3)",
+    "description": "Window size(900/1800)",
+    "c28": 1915.09,
+    "c30": 2563.0,
+    "c34": 2813.0,
+    "c38": 3063.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1218+(A3)",
+    "description": "Window size (1200/1800)",
+    "c28": 2933.65,
+    "c30": 3797.0,
+    "c34": 4047.0,
+    "c38": 4297.0,
+    "is_green": false
+  },
+  {
+    "code": "PTT1518+(A2)",
+    "description": "Window size (1500/1800)",
+    "c28": 3287.85,
+    "c30": 4278.0,
+    "c34": 4528.0,
+    "c38": 4778.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT1818+(A3)",
+    "description": "Window size (1800/1800)",
+    "c28": 5025.05,
+    "c30": 6349.0,
+    "c34": 6599.0,
+    "c38": 6849.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT2118(A2)",
+    "description": "Window size (2100/1800)",
+    "c28": 5291.15,
+    "c30": 6727.0,
+    "c34": 6977.0,
+    "c38": 7227.0,
+    "is_green": false
+  },
+  {
+    "code": "DPTT2418(A2)",
+    "description": "Window size (2400/1800)",
+    "c28": 5548.75,
+    "c30": 7098.0,
+    "c34": 7348.0,
+    "c38": 7598.0,
+    "is_green": false
+  }
+]

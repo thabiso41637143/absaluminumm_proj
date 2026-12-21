@@ -133,6 +133,13 @@ inv_total_paid    = sum(float(i.get("paid_amount",  0) or 0) for i in invoices)
 inv_outstanding   = sum(float(i.get("out_amount",   0) or 0) for i in invoices)
 inv_inprogress    = sum(1 for i in invoices if str(i.get("inv_status","")).lower() == "inprogress")
 
+# Item sales totals
+item_sales        = st.session_state.get("item_sales", []) or []
+sales_total_value = sum(float(s.get("total_amount", 0) or 0) for s in item_sales)
+sales_outstanding = sum(float(s.get("out_amount",   0) or 0) for s in item_sales)
+sales_unpaid_count = sum(1 for s in item_sales
+                         if str(s.get("status","")).lower() not in ("paid", "cancelled"))
+
 # Staff / attendance
 total_staff       = len(staff)
 today_iso         = date.today().isoformat()
@@ -158,6 +165,17 @@ with k3:
     st.metric("🏗️ Active Jobs", active_jobs)
 with k4:
     st.metric("💰 Total Outstanding", f"R {inv_outstanding:,.2f}")
+
+# Item Sales KPIs
+s1, s2, s3, s4 = st.columns(4)
+with s1:
+    st.metric("🛒 Total Sales", len(item_sales))
+with s2:
+    st.metric("📦 Unpaid Sales", sales_unpaid_count)
+with s3:
+    st.metric("💵 Sales Value", f"R {sales_total_value:,.2f}")
+with s4:
+    st.metric("⚠️ Sales Outstanding", f"R {sales_outstanding:,.2f}")
 
 st.markdown("<hr style='border:1px solid #d1d5db; margin:1rem 0;'>", unsafe_allow_html=True)
 
