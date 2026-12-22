@@ -1,4 +1,5 @@
 import models.Model as _M
+import re
 from models.Model import *
 from models.Item_Model import (
     load_item_catalogue,
@@ -850,11 +851,37 @@ class ItemSalesUI:
                     st.session_state[action_key] = "delete"
                     st.rerun()
 
+            b4, b5, b6 = st.columns(3)
+            with b4:
+                if st.button("🔁 Regenerate", key=f"sale_regen_{sale_id}",
+                             use_container_width=True):
+                    st.session_state[action_key] = "regenerate"
+                    st.rerun()
+            with b5:
+                if st.button("✉️ Email", key=f"sale_email_{sale_id}",
+                             use_container_width=True):
+                    st.session_state[action_key] = "email"
+                    st.rerun()
+            with b6:
+                if st.button("💬 WhatsApp", key=f"sale_wa_{sale_id}",
+                             use_container_width=True):
+                    st.session_state[action_key] = "whatsapp"
+                    st.rerun()
+
         elif current_action == "payment":
             self._record_payment(sale, action_key)
 
         elif current_action == "status":
             self._update_status(sale, action_key)
+
+        elif current_action == "regenerate":
+            self._regenerate_invoice(sale, action_key)
+
+        elif current_action == "email":
+            self._email_invoice(sale, action_key)
+
+        elif current_action == "whatsapp":
+            self._whatsapp_invoice(sale, action_key)
 
         elif current_action == "delete":
             st.error(
@@ -949,6 +976,224 @@ class ItemSalesUI:
                 st.rerun()
 
     # ── Delete sale ──────────────────────────────────────────────────────
+    # ── Regenerate invoice document ──────────────────────────────────────
+    def _regenerate_invoice(self, sale, action_key):
+        sale_id   = sale.get("sale_id")
+        sale_numb = sale.get("sale_numb")
+        status    = sale.get("status", "Unpaid")
+
+        st.markdown(f"**🔁 Regenerate Invoice — {sale_numb}**")
+        st.caption(
+            "Generates a fresh PDF/Doc copy of this sale invoice. "
+            "Useful after a partial payment so you can give the customer "
+            "an updated copy showing the amount still outstanding."
+        )
+
+        # Show current payment state
+        total = _num(sale.get("total_amount"), 0.0)
+        paid  = _num(sale.get("paid_amount"),  0.0)
+        out   = _num(sale.get("out_amount"),   0.0)
+        c1, c2, c3 = st.columns(3)
+        with c1: st.metric("Total",       f"R {total:,.2f}")
+        with c2: st.metric("Paid",        f"R {paid:,.2f}")
+        with c3: st.metric("Outstanding", f"R {out:,.2f}")
+
+        gc, cc = st.columns(2)
+        with gc:
+            if st.button("🔁 Generate Now", type="primary",
+                         key=f"regen_go_{sale_id}", use_container_width=True):
+                gas_url = st.session_state.get("_sale_gas_url", "")
+                if not gas_url:
+                    st.error("❌ GAS URL not configured.")
+                else:
+                    with st.spinner("⏳ Generating document… please wait."):
+                        try:
+                            resp = requests.get(gas_url + sale_numb, timeout=120)
+                            if resp.status_code == 200 and resp.text.strip():
+                                parsed = json.loads(resp.text.strip())
+                                if parsed.get("error"):
+                                    st.error(f"❌ GAS error: {parsed['error']}")
+                                else:
+                                    link_upd = {}
+                                    if parsed.get("sale_pdf"):
+                                        link_upd["sale_pdf"] = parsed["sale_pdf"]
+                                    if parsed.get("sale_doc"):
+                                        link_upd["sale_doc"] = parsed["sale_doc"]
+                                    if link_upd:
+                                        supabase.table("ItemSales").update(link_upd)\
+                                            .eq("sale_id", sale_id).execute()
+                                    load_item_sales()
+                                    st.session_state.pop(action_key, None)
+                                    st.session_state.pop("manage_sale_select", None)
+                                    st.toast("Invoice regenerated.", icon="🔁")
+                                    st.rerun()
+                            else:
+                                st.error(f"❌ GAS returned HTTP {resp.status_code}.")
+                        except Exception as ex:
+                            st.error(f"❌ {ex}")
+        with cc:
+            if st.button("✖ Cancel", key=f"regen_cancel_{sale_id}",
+                         use_container_width=True):
+                st.session_state.pop(action_key, None)
+                st.rerun()
+
+    # ── Email invoice ─────────────────────────────────────────────────────
+    def _email_invoice(self, sale, action_key):
+        sale_id   = sale.get("sale_id")
+        sale_numb = sale.get("sale_numb")
+        pdf_url   = sale.get("sale_pdf") or ""
+        doc_url   = sale.get("sale_doc") or ""
+
+        st.markdown(f"**✉️ Email Invoice — {sale_numb}**")
+
+        if not pdf_url:
+            st.warning(
+                "⚠️ No PDF has been generated for this sale yet. "
+                "Use **🔁 Regenerate** first, then come back to email it."
+            )
+            if st.button("✖ Cancel", key=f"email_cancel_nopdf_{sale_id}",
+                         use_container_width=True):
+                st.session_state.pop(action_key, None)
+                st.rerun()
+            return
+
+        default_email = sale.get("customer_email") or ""
+        default_subj  = f"Sales Invoice {sale_numb} — ABSALUMINUM (PTY) LTD"
+        total         = _num(sale.get("total_amount"), 0.0)
+        paid          = _num(sale.get("paid_amount"),  0.0)
+        out           = _num(sale.get("out_amount"),   0.0)
+        default_body  = (
+            f"Dear {sale.get('customer_name', 'Customer')},\n\n"
+            f"Please find your sales invoice {sale_numb} attached.\n\n"
+            f"Total: R {total:,.2f}\n"
+            f"Paid: R {paid:,.2f}\n"
+            f"Outstanding: R {out:,.2f}\n\n"
+            f"You can view your invoice here:\n{pdf_url}\n\n"
+            f"Kind regards,\nABSALUMINUM (PTY) LTD"
+        )
+
+        to_email = st.text_input("To", value=default_email,
+                                 key=f"email_to_{sale_id}")
+        subject  = st.text_input("Subject", value=default_subj,
+                                 key=f"email_subj_{sale_id}")
+        body     = st.text_area("Message", value=default_body,
+                                height=200, key=f"email_body_{sale_id}")
+
+        sc, cc = st.columns(2)
+        with sc:
+            if st.button("✉️ Send Email", type="primary",
+                         key=f"email_send_{sale_id}", use_container_width=True):
+                if not to_email or "@" not in to_email:
+                    st.warning("⚠️ Enter a valid email address.")
+                else:
+                    # Call GAS emailSalesInvoice handler
+                    gas_base = st.session_state.get("_sale_gas_url", "")
+                    email_url = gas_base.replace(
+                        "menue=itemsSales&invNumb=",
+                        "menue=emailSalesInvoice&invNumb="
+                    ) + sale_numb + (
+                        f"&subject={requests.utils.quote(subject)}"
+                        f"&contents={requests.utils.quote(body)}"
+                        f"&toEmail={requests.utils.quote(to_email)}"
+                    )
+                    with st.spinner("Sending email…"):
+                        try:
+                            resp = requests.get(email_url, timeout=60)
+                            result = json.loads(resp.text.strip()) if resp.text.strip() else {}
+                            if result.get("error"):
+                                st.error(f"❌ {result['error']}")
+                            else:
+                                st.session_state.pop(action_key, None)
+                                st.session_state.pop("manage_sale_select", None)
+                                st.toast("Email sent.", icon="✉️")
+                                st.rerun()
+                        except Exception as ex:
+                            st.error(f"❌ {ex}")
+        with cc:
+            if st.button("✖ Cancel", key=f"email_cancel_{sale_id}",
+                         use_container_width=True):
+                st.session_state.pop(action_key, None)
+                st.rerun()
+
+    # ── WhatsApp invoice ──────────────────────────────────────────────────
+    def _whatsapp_invoice(self, sale, action_key):
+        sale_id   = sale.get("sale_id")
+        sale_numb = sale.get("sale_numb")
+        pdf_url   = sale.get("sale_pdf") or ""
+        phone     = str(sale.get("customer_phone") or "").strip()
+        total     = _num(sale.get("total_amount"), 0.0)
+        paid      = _num(sale.get("paid_amount"),  0.0)
+        out       = _num(sale.get("out_amount"),   0.0)
+
+        st.markdown(f"**💬 WhatsApp Invoice — {sale_numb}**")
+        st.caption(
+            "Opens WhatsApp with a pre-filled message. "
+            "The user clicks Send — no automated sending required."
+        )
+
+        if not pdf_url:
+            st.warning(
+                "⚠️ No PDF has been generated yet. "
+                "Use **🔁 Regenerate** first so the PDF link can be included."
+            )
+            if st.button("✖ Cancel", key=f"wa_cancel_nopdf_{sale_id}",
+                         use_container_width=True):
+                st.session_state.pop(action_key, None)
+                st.rerun()
+            return
+
+        # Normalise phone to international format for wa.me
+        # South African numbers: 07X → 277X
+        clean_phone = re.sub(r'\D', '', phone)
+        if clean_phone.startswith("0") and len(clean_phone) == 10:
+            wa_phone = "27" + clean_phone[1:]
+        elif clean_phone.startswith("27"):
+            wa_phone = clean_phone
+        else:
+            wa_phone = clean_phone
+
+        default_msg = (
+            f"Dear {sale.get('customer_name', 'Customer')},\n\n"
+            f"Please find your ABSALUMINUM sales invoice {sale_numb} here:\n"
+            f"{pdf_url}\n\n"
+            f"Total: R {total:,.2f} | Paid: R {paid:,.2f} | Outstanding: R {out:,.2f}\n\n"
+            f"Thank you for your business."
+        )
+
+        phone_input = st.text_input(
+            "WhatsApp Number (with country code)",
+            value=wa_phone, key=f"wa_phone_{sale_id}",
+            placeholder="e.g. 27711234567"
+        )
+        message = st.text_area(
+            "Message", value=default_msg,
+            height=160, key=f"wa_msg_{sale_id}"
+        )
+
+        # Build wa.me link
+        encoded_msg = requests.utils.quote(
+            str(st.session_state.get(f"wa_msg_{sale_id}") or default_msg)
+        )
+        wa_number = re.sub(r'\D', '', str(
+            st.session_state.get(f"wa_phone_{sale_id}") or wa_phone
+        ))
+        wa_link = f"https://wa.me/{wa_number}?text={encoded_msg}"
+
+        st.markdown(
+            f"<a href='{wa_link}' target='_blank'>"
+            f"<button style='background:#25D366; color:white; border:none; "
+            f"padding:0.5rem 1.2rem; border-radius:8px; font-size:1rem; "
+            f"cursor:pointer; width:100%;'>💬 Open WhatsApp</button></a>",
+            unsafe_allow_html=True,
+        )
+        st.caption("Click the button above — it opens WhatsApp with the message pre-filled. Press Send in WhatsApp to deliver it.")
+
+        st.write("")
+        if st.button("✖ Close", key=f"wa_cancel_{sale_id}",
+                     use_container_width=True):
+            st.session_state.pop(action_key, None)
+            st.rerun()
+
     # ── Pay Sales tab (embedded in Payment page) ─────────────────────────
     def _pay_sales_tab(self):
         st.markdown("### 🛒 Pay Sale")

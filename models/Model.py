@@ -263,6 +263,43 @@ def get_item_sales():
         st.session_state.item_sales = []
         st.session_state.item_sales_ready = False
 
+def send_whatsapp_pdf(to_number: str, pdf_url: str, message: str):
+    """Send a WhatsApp message with a PDF attachment via Twilio.
+
+    Returns (success: bool, info: str).
+    Falls back gracefully if Twilio credentials are not configured.
+
+    to_number  — international format, digits only e.g. '27711234567'
+                 OR already prefixed 'whatsapp:+27711234567'
+    pdf_url    — publicly accessible URL (Google Drive direct download)
+    message    — text body of the message
+    """
+    sid   = os.getenv("TWILIO_ACCOUNT_SID", "")
+    token = os.getenv("TWILIO_AUTH_TOKEN",  "")
+    from_ = os.getenv("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
+
+    if not sid or not token or sid.startswith("YOUR_"):
+        return False, "Twilio credentials not configured. Update TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN in .env"
+
+    # Normalise the to number
+    digits = re.sub(r"\D", "", to_number)
+    if digits.startswith("0") and len(digits) == 10:
+        digits = "27" + digits[1:]
+    to_wa = f"whatsapp:+{digits}"
+
+    try:
+        from twilio.rest import Client as TwilioClient
+        client = TwilioClient(sid, token)
+        client.messages.create(
+            from_=from_,
+            to=to_wa,
+            body=message,
+            media_url=[pdf_url],
+        )
+        return True, f"Sent to {to_wa}"
+    except Exception as ex:
+        return False, str(ex)
+
 def get_invoice_summary():
     st.session_state.invoice_summary = supabase.table("InvoiceSummary").select("*").execute().data
 

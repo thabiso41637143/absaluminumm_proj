@@ -4,3 +4,4 @@ python-dotenv==1.2.3
 pandas==3.0.5
 requests==2.34.2
 plotly
+twilio>=9.0.0
