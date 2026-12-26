@@ -1018,6 +1018,10 @@ class InvQouteUI:
 
     def reset_ui(self, results=pd.DataFrame()):
         st.session_state.qoute_results = pd.DataFrame([results])
+        if not st.session_state.get("edit_qout_inv"):
+            from models import Draft_Model as draft
+            draft.clear(self.invQouteUrl)
+            draft.reset_form_state()
         init_data() 
         self.clear_gui()       
         st.session_state.results_status = True
@@ -1079,6 +1083,21 @@ class InvQouteUI:
             return
 
         # ── Step 1: show the form ─────────────────────────────────────────
+        # Auto-saved draft (new documents only, not edits of saved ones).
+        track_draft = not st.session_state.edit_qout_inv
+        if track_draft:
+            from models import Draft_Model as draft
+            restored_at = draft.restore_once(self.invQouteUrl)
+            if restored_at:
+                note, discard = st.columns([4, 1], vertical_alignment="center")
+                note.info("📝 Your unfinished draft was restored. Changes are saved automatically.")
+                if discard.button("🗑 Discard draft", use_container_width=True):
+                    draft.clear(self.invQouteUrl)
+                    draft.reset_form_state()
+                    self.clear_gui()
+                    st.session_state.pop("edit_material_df", None)
+                    st.rerun()
+
         left, right = st.columns(2, border=True)
         with left:
             self.cust_details()
@@ -1091,6 +1110,9 @@ class InvQouteUI:
 
         if st.session_state.get("current_status", "") == "Reset":
             st.rerun()
+
+        if track_draft:
+            draft.save(self.invQouteUrl)
 
         # Show what's still needed before the document can be generated.
         missing = self.missing_requirements()

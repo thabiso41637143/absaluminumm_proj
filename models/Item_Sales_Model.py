@@ -1127,8 +1127,8 @@ class ItemSalesUI:
 
         st.markdown(f"**💬 WhatsApp Invoice — {sale_numb}**")
         st.caption(
-            "Opens WhatsApp with a pre-filled message. "
-            "The user clicks Send — no automated sending required."
+            "Two ways to send: attach the PDF automatically (Twilio), "
+            "or open WhatsApp with a pre-filled message and press Send yourself."
         )
 
         if not pdf_url:
@@ -1179,6 +1179,34 @@ class ItemSalesUI:
         ))
         wa_link = f"https://wa.me/{wa_number}?text={encoded_msg}"
 
+        # ── Option 1: Twilio — sends the PDF as a real attachment ─────────
+        st.markdown("**Option 1 — Send PDF as attachment (Twilio)**")
+        st.caption(
+            "Sends the invoice PDF directly to the customer's WhatsApp. "
+            "Requires Twilio credentials in .env."
+        )
+        if st.button("📎 Send PDF via WhatsApp (Twilio)", type="primary",
+                     key=f"wa_twilio_{sale_id}", use_container_width=True):
+            # Convert the Drive "view" link to a direct-download link Twilio can fetch
+            m = re.search(r"/d/([a-zA-Z0-9_-]+)", pdf_url)
+            direct_url = (
+                f"https://drive.google.com/uc?export=download&id={m.group(1)}"
+                if m else pdf_url
+            )
+            twilio_msg = str(st.session_state.get(f"wa_msg_{sale_id}") or default_msg)
+            twilio_msg = twilio_msg.replace(pdf_url, "").strip()  # PDF is attached, drop the link
+            twilio_to  = str(st.session_state.get(f"wa_phone_{sale_id}") or wa_phone)
+            with st.spinner("Sending via WhatsApp…"):
+                ok, info = send_whatsapp_pdf(twilio_to, direct_url, twilio_msg)
+            if ok:
+                st.success(f"✅ {info}")
+            else:
+                st.error(f"❌ {info}")
+
+        st.markdown("---")
+
+        # ── Option 2: wa.me link — free, user presses Send ───────────────
+        st.markdown("**Option 2 — Open WhatsApp with a link (free)**")
         st.markdown(
             f"<a href='{wa_link}' target='_blank'>"
             f"<button style='background:#25D366; color:white; border:none; "
@@ -1186,7 +1214,7 @@ class ItemSalesUI:
             f"cursor:pointer; width:100%;'>💬 Open WhatsApp</button></a>",
             unsafe_allow_html=True,
         )
-        st.caption("Click the button above — it opens WhatsApp with the message pre-filled. Press Send in WhatsApp to deliver it.")
+        st.caption("Opens WhatsApp with the message and PDF link pre-filled. Press Send in WhatsApp to deliver it.")
 
         st.write("")
         if st.button("✖ Close", key=f"wa_cancel_{sale_id}",
