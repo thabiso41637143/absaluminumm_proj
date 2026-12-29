@@ -55,7 +55,7 @@ def quotation_list():
         st.title("📋 Quotations")
     with refresh_col:
         st.write("")
-        if st.button("🔄 Refresh", use_container_width=True, key="qout_list_refresh"):
+        if st.button("🔄 Refresh", width='stretch', key="qout_list_refresh"):
             init_data()
             st.session_state.loaded = True
             st.rerun()

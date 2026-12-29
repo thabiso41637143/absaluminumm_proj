@@ -481,7 +481,8 @@ class InvQouteUI:
 
         st.write("**ADDITIONAL TOTALS**")
 
-        self.discount = st.checkbox("Add Discount", value=False, key="add_disc")
+        st.session_state.setdefault("add_disc", False)
+        self.discount = st.checkbox("Add Discount", key="add_disc")
         if self.discount:
             st.session_state['discount_input_value'] = st.number_input("**Discount**",format="%0.2f", min_value=self.discount_input, max_value=float(st.session_state.material_df["Total amount"].sum()), key="discount_input")
         else:
@@ -489,7 +490,8 @@ class InvQouteUI:
 
         subtotal = float(st.session_state.material_df["Total amount"].sum())
 
-        self.inst_cost = st.checkbox("Add Installation Cost", value=True, key="add_inst")
+        st.session_state.setdefault("add_inst", True)
+        self.inst_cost = st.checkbox("Add Installation Cost", key="add_inst")
         if self.inst_cost:
             calc_inst = round(subtotal * 0.1, 2)
             prev_subtotal_inst = st.session_state.get("_inst_cost_subtotal")
@@ -519,7 +521,8 @@ class InvQouteUI:
         else:
             st.session_state['tax_input'] = 0.00
         
-        self.deposite = st.checkbox("Add Deposit", value=True, key="add_dep")
+        st.session_state.setdefault("add_dep", True)
+        self.deposite = st.checkbox("Add Deposit", key="add_dep")
         if st.session_state.get('add_dep'):
             self.total_am = float((subtotal + st.session_state.get("inst_cost_input", 0.0) + st.session_state.get("tax_input", 0.0)) - st.session_state.get('discount_input_value', 0.00))
             calc_dep = round(self.total_am * self.DEPOSITE_RATE, 2)
@@ -608,7 +611,7 @@ class InvQouteUI:
 
         add_col, _ = st.columns([1, 3])
         with add_col:
-            add_clicked = st.button("➕ Add to Items", type="primary", use_container_width=True)
+            add_clicked = st.button("➕ Add to Items", type="primary", width='stretch')
 
         if add_clicked:
             editor_state = st.session_state.get("materials_editor", {})
@@ -690,12 +693,12 @@ class InvQouteUI:
 
             save_col, cancel_col, _ = st.columns([1, 1, 3])
             with save_col:
-                if st.button("💾 Save Changes", type="primary", use_container_width=True):
+                if st.button("💾 Save Changes", type="primary", width='stretch'):
                     st.session_state.material_df = confirmed_edited.copy()
                     st.session_state["edit items"] = False
                     st.rerun()
             with cancel_col:
-                if st.button("✖ Cancel", use_container_width=True):
+                if st.button("✖ Cancel", width='stretch'):
                     st.session_state["edit items"] = False
                     st.rerun()
         else:
@@ -717,7 +720,7 @@ class InvQouteUI:
 
             edit_col, _ = st.columns([1, 4])
             with edit_col:
-                if st.button("✏️ Edit Items", use_container_width=True):
+                if st.button("✏️ Edit Items", width='stretch'):
                     st.session_state["edit items"] = True
                     st.rerun()
 
@@ -1044,7 +1047,7 @@ class InvQouteUI:
 
             col_edit, col_finalise, col_cancel = st.columns([1, 1, 1])
             with col_edit:
-                if st.button("✏️ Edit Details", use_container_width=True):
+                if st.button("✏️ Edit Details", width='stretch'):
                     # Write values directly into the widget session state keys
                     # so the form re-renders with the correct values.
                     st.session_state["Invto"]    = st.session_state.get("Invto")
@@ -1072,10 +1075,10 @@ class InvQouteUI:
                     st.session_state._editing_draft = True
                     st.rerun()
             with col_finalise:
-                if st.button("✅ Finalise Details", type="primary", use_container_width=True):
+                if st.button("✅ Finalise Details", type="primary", width='stretch'):
                     self.submit_inv_qout_details()
             with col_cancel:
-                if st.button("✖ Cancel", use_container_width=True):
+                if st.button("✖ Cancel", width='stretch'):
                     st.session_state.finalise_details = False
                     st.session_state.update_qoutation = False
                     st.session_state.edit_qoutation = False
@@ -1091,7 +1094,7 @@ class InvQouteUI:
             if restored_at:
                 note, discard = st.columns([4, 1], vertical_alignment="center")
                 note.info("📝 Your unfinished draft was restored. Changes are saved automatically.")
-                if discard.button("🗑 Discard draft", use_container_width=True):
+                if discard.button("🗑 Discard draft", width='stretch'):
                     draft.clear(self.invQouteUrl)
                     draft.reset_form_state()
                     self.clear_gui()
@@ -1121,7 +1124,7 @@ class InvQouteUI:
 
         left_button, _, right_button = st.columns([1, 1, 1])
         with left_button:
-            if st.button(gen_message, disabled=bool(missing), type="primary", use_container_width=True):
+            if st.button(gen_message, disabled=bool(missing), type="primary", width='stretch'):
                 # Validate optional contact fields before moving to summary
                 contact_errors = self.validate_contact_fields()
                 if contact_errors:
@@ -1154,7 +1157,7 @@ class InvQouteUI:
                     st.session_state.pop("_editing_draft", None)
                     st.rerun()
         with right_button:
-            if st.button("Cancel Quotation", use_container_width=True):
+            if st.button("Cancel Quotation", width='stretch'):
                 st.session_state.update_qoutation = False
                 st.session_state.edit_qoutation = False
                 st.rerun()
@@ -1896,7 +1899,7 @@ class Contract:
                         label_visibility="collapsed",
                     )
                 with save_col:
-                    if st.button("💾 Update", key=f"agr_save_{staff_id}_{rate_id}", use_container_width=True):
+                    if st.button("💾 Update", key=f"agr_save_{staff_id}_{rate_id}", width='stretch'):
                         if chosen != current:
                             try:
                                 self.update_rate_status(rate_id, chosen)
@@ -2233,12 +2236,12 @@ class StaffAttendence:
                     )
                     dc1, dc2, _ = st.columns([1, 1, 4])
                     with dc1:
-                        if st.button("✅ Yes, Delete", key=f"att_del_confirm_{att_id}", type="primary", use_container_width=True):
+                        if st.button("✅ Yes, Delete", key=f"att_del_confirm_{att_id}", type="primary", width='stretch'):
                             st.session_state.pop(del_key, None)
                             self.delete_att_row(att_id)
                             st.rerun()
                     with dc2:
-                        if st.button("✖ Cancel", key=f"att_del_cancel_{att_id}", use_container_width=True):
+                        if st.button("✖ Cancel", key=f"att_del_cancel_{att_id}", width='stretch'):
                             st.session_state.pop(del_key, None)
                             st.rerun()
                 continue  # skip the normal row while delete confirmation is open
@@ -2289,7 +2292,7 @@ class StaffAttendence:
 
                     sv1, sv2, _ = st.columns([1, 1, 4])
                     with sv1:
-                        if st.button("💾 Save", key=f"att_edit_save_{att_id}", type="primary", use_container_width=True):
+                        if st.button("💾 Save", key=f"att_edit_save_{att_id}", type="primary", width='stretch'):
                             self.update_att_row(
                                 att_id       = att_id,
                                 att_date     = new_date.isoformat(),
@@ -2300,7 +2303,7 @@ class StaffAttendence:
                             st.session_state.pop(edit_key, None)
                             st.rerun()
                     with sv2:
-                        if st.button("✖ Cancel", key=f"att_edit_cancel_{att_id}", use_container_width=True):
+                        if st.button("✖ Cancel", key=f"att_edit_cancel_{att_id}", width='stretch'):
                             st.session_state.pop(edit_key, None)
                             st.rerun()
                 continue  # skip the normal row while the edit form is open
@@ -2313,10 +2316,10 @@ class StaffAttendence:
             status_val   = str(row.get('status', '—'))
             status_color = "green" if status_val.lower() == "paid" else "orange"
             c4.markdown(f"<span style='color:{status_color}; font-weight:600;'>{status_val}</span>", unsafe_allow_html=True)
-            if c5.button("✏️", key=f"att_edit_btn_{att_id}", use_container_width=True, help="Edit this day"):
+            if c5.button("✏️", key=f"att_edit_btn_{att_id}", width='stretch', help="Edit this day"):
                 st.session_state[edit_key] = True
                 st.rerun()
-            if c6.button("🗑️", key=f"att_del_btn_{att_id}", use_container_width=True, help="Delete this day"):
+            if c6.button("🗑️", key=f"att_del_btn_{att_id}", width='stretch', help="Delete this day"):
                 st.session_state[del_key] = True
                 st.rerun()
 

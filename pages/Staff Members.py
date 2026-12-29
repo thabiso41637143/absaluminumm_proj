@@ -23,12 +23,9 @@ def show_staff(abs_staff: Users):
         st.info("No staff members found.")
         return
 
-    # Two-column grid
-    for i in range(0, len(staff_list), 2):
-        cols = st.columns(2, gap="medium")
-        for col, user in zip(cols, staff_list[i:i + 2]):
-            with col:
-                _render_staff_card(user)
+    # One staff member per row
+    for user in staff_list:
+        _render_staff_card(user)
 
 
 def _delete_staff(user_id: str, full_names: str):
@@ -103,7 +100,7 @@ def _render_loans_panel(abs_user, uid):
                     )
                 with btn_col:
                     st.markdown("<br>", unsafe_allow_html=True)
-                    if st.button("💵 Record Payment", key=f"paybtn_{uid}_{loan_id}", use_container_width=True):
+                    if st.button("💵 Record Payment", key=f"paybtn_{uid}_{loan_id}", width='stretch'):
                         if pay > 0:
                             loans_mgr.record_payment(loan_id, pay)
                             st.success(f"Recorded R {pay:,.2f} repayment.")
@@ -119,12 +116,12 @@ def _render_loans_panel(abs_user, uid):
                 )
                 ec1, ec2 = st.columns(2)
                 with ec1:
-                    if st.button("💾 Save", key=f"editbtn_{uid}_{loan_id}", use_container_width=True):
+                    if st.button("💾 Save", key=f"editbtn_{uid}_{loan_id}", width='stretch'):
                         loans_mgr.edit_loan_amount(loan_id, new_amt)
                         st.success("Loan amount updated.")
                         st.rerun()
                 with ec2:
-                    if st.button("🗑️ Delete Loan", key=f"delloan_{uid}_{loan_id}", use_container_width=True):
+                    if st.button("🗑️ Delete Loan", key=f"delloan_{uid}_{loan_id}", width='stretch'):
                         loans_mgr.delete_loan(loan_id)
                         st.success("Loan deleted.")
                         st.rerun()
@@ -142,7 +139,7 @@ def _render_loans_panel(abs_user, uid):
         with f2:
             new_loan_amt = st.number_input("Loan Amount (R)", min_value=0.00, format="%0.2f")
         new_comment = st.text_input("Reason / Comment", placeholder="Optional")
-        if st.form_submit_button("💾 Save Loan", type="primary", use_container_width=True):
+        if st.form_submit_button("💾 Save Loan", type="primary", width='stretch'):
             if new_loan_amt <= 0:
                 st.error("Loan amount must be greater than R 0.00.")
             else:
@@ -206,7 +203,7 @@ def _render_pay_panel(abs_user, uid):
             unsafe_allow_html=True,
         )
 
-        submitted = st.form_submit_button("💵 Record Payment", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("💵 Record Payment", type="primary", width='stretch')
 
     if submitted:
         if gross_amount <= 0:
@@ -278,7 +275,7 @@ def _render_staff_card(user: dict):
 
     with st.container(border=True):
         # ── Header ───────────────────────────────────────────────────────
-        name_col, badge_col = st.columns([3, 1])
+        name_col, badge_col = st.columns([6, 1])
         with name_col:
             st.markdown(f"### 👤 {user.get('full_names', '—')}")
         with badge_col:
@@ -288,11 +285,12 @@ def _render_staff_card(user: dict):
                 unsafe_allow_html=True,
             )
 
-        st.markdown(f"**ID:** `{uid}`")
+        details = [f"**ID:** `{uid}`"]
         if user.get("contact_numbers"):
-            st.markdown(f"📞 {user.get('contact_numbers')}")
+            details.append(f"\U0001F4DE {user.get('contact_numbers')}")
         if user.get("email"):
-            st.markdown(f"✉️ {user.get('email')}")
+            details.append(f"\u2709\ufe0f {user.get('email')}")
+        st.markdown(" &nbsp;&nbsp;\u00b7&nbsp;&nbsp; ".join(details))
 
         st.markdown("<hr style='border:1px dotted #d1d5db; margin:6px 0;'>", unsafe_allow_html=True)
 
@@ -303,25 +301,24 @@ def _render_staff_card(user: dict):
             st.warning(f"Could not load summary: {e}")
 
         # ── Action buttons (two rows) ─────────────────────────────────────
-        r1c1, r1c2, r1c3, r1c4 = st.columns(4)
+        r1c1, r1c2, r1c3, r1c4, r2c1, r2c2, r2c3, r2c4 = st.columns(8)
         with r1c1:
-            st.button("📅 Days",       key=f"{uid}_view_days",    use_container_width=True)
+            st.button("📅 Days",       key=f"{uid}_view_days",    width='stretch')
         with r1c2:
-            st.button("📋 Agreements", key=f"{uid}_agreements",   use_container_width=True)
+            st.button("📋 Agreements", key=f"{uid}_agreements",   width='stretch')
         with r1c3:
-            st.button("➕ Add Rate",   key=f"{uid}_contract",     use_container_width=True)
+            st.button("➕ Add Rate",   key=f"{uid}_contract",     width='stretch')
         with r1c4:
-            st.button("👤 Profile",    key=f"{uid}_view_profile", use_container_width=True)
+            st.button("👤 Profile",    key=f"{uid}_view_profile", width='stretch')
 
-        r2c1, r2c2, r2c3, r2c4 = st.columns(4)
         with r2c1:
-            st.button("💰 Loans",      key=f"{uid}_view_loans",   use_container_width=True)
+            st.button("💰 Loans",      key=f"{uid}_view_loans",   width='stretch')
         with r2c2:
-            st.button("💵 Pay",        key=f"{uid}_pay",          use_container_width=True)
+            st.button("💵 Pay",        key=f"{uid}_pay",          width='stretch')
         with r2c3:
-            st.button("🧾 Payslips",   key=f"{uid}_payhist",      use_container_width=True)
+            st.button("🧾 Payslips",   key=f"{uid}_payhist",      width='stretch')
         with r2c4:
-            st.button("🗑️ Delete",     key=f"{uid}_delete",       use_container_width=True, type="primary")
+            st.button("🗑️ Delete",     key=f"{uid}_delete",       width='stretch', type="primary")
 
         # Track which panel to keep open across reruns
         if "contract_updates" not in st.session_state:
@@ -338,7 +335,7 @@ def _render_staff_card(user: dict):
                 abs_user.print_staff_dates()
             except Exception as e:
                 st.error(f"Could not load days: {e}")
-            if st.button("✖ Close Days", key=f"{uid}_days_close", use_container_width=True):
+            if st.button("✖ Close Days", key=f"{uid}_days_close", width='stretch'):
                 st.session_state[f"{uid}_days_open"] = False
                 st.rerun()
 
@@ -375,7 +372,7 @@ def _render_staff_card(user: dict):
                 staff_cont.review_agreements_gui()
             except Exception as e:
                 st.error(f"Could not load agreements: {e}")
-            if st.button("✖ Close Agreements", key=f"{uid}_agreements_close", use_container_width=True):
+            if st.button("✖ Close Agreements", key=f"{uid}_agreements_close", width='stretch'):
                 st.session_state[f"{uid}_agreements_open"] = False
                 st.rerun()
 
@@ -391,7 +388,7 @@ def _render_staff_card(user: dict):
                 _render_loans_panel(abs_user, uid)
             except Exception as e:
                 st.error(f"Could not load loans: {e}")
-            if st.button("✖ Close Loans", key=f"{uid}_loans_close", use_container_width=True):
+            if st.button("✖ Close Loans", key=f"{uid}_loans_close", width='stretch'):
                 st.session_state[f"{uid}_loans_open"] = False
                 st.rerun()
 
@@ -406,7 +403,7 @@ def _render_staff_card(user: dict):
                 _render_pay_panel(abs_user, uid)
             except Exception as e:
                 st.error(f"Could not load pay form: {e}")
-            if st.button("✖ Close Pay", key=f"{uid}_pay_close", use_container_width=True):
+            if st.button("✖ Close Pay", key=f"{uid}_pay_close", width='stretch'):
                 st.session_state[f"{uid}_pay_open"] = False
                 st.rerun()
 
@@ -421,7 +418,7 @@ def _render_staff_card(user: dict):
                 _render_payment_history(abs_user, uid)
             except Exception as e:
                 st.error(f"Could not load payment history: {e}")
-            if st.button("✖ Close History", key=f"{uid}_payhist_close", use_container_width=True):
+            if st.button("✖ Close History", key=f"{uid}_payhist_close", width='stretch'):
                 st.session_state[f"{uid}_payhist_open"] = False
                 st.rerun()
 
@@ -440,11 +437,11 @@ def _render_staff_card(user: dict):
             )
             confirm_col, cancel_col, _ = st.columns([1, 1, 3])
             with confirm_col:
-                if st.button("✅ Yes, Delete", key=f"{uid}_confirm_delete", type="primary", use_container_width=True):
+                if st.button("✅ Yes, Delete", key=f"{uid}_confirm_delete", type="primary", width='stretch'):
                     st.session_state[f"{uid}_confirm_pending"] = False
                     _delete_staff(uid, user.get("full_names", uid))
             with cancel_col:
-                if st.button("✖ Cancel", key=f"{uid}_cancel_delete", use_container_width=True):
+                if st.button("✖ Cancel", key=f"{uid}_cancel_delete", width='stretch'):
                     st.session_state[f"{uid}_confirm_pending"] = False
                     st.rerun()
 
@@ -520,11 +517,11 @@ def staff_register(abs_staff: Users):
     st.markdown("<hr style='border:1px solid #d1d5db; margin:1rem 0;'>", unsafe_allow_html=True)
     close_col, capture_col, _ = st.columns([1, 1, 3])
     with close_col:
-        if st.button("✖ Close", use_container_width=True):
+        if st.button("✖ Close", width='stretch'):
             st.session_state["show_register"] = False
             st.rerun()
     with capture_col:
-        if st.button("💾 Capture Attendance", type="primary", use_container_width=True):
+        if st.button("💾 Capture Attendance", type="primary", width='stretch'):
             errors = []
             for capt in updated_register:
                 try:
@@ -661,7 +658,7 @@ def add_staff():
 
         st.markdown("<br>", unsafe_allow_html=True)
         submitted = st.form_submit_button(
-            "💾 Save Staff Member", type="primary", use_container_width=True
+            "💾 Save Staff Member", type="primary", width='stretch'
         )
 
     if submitted:

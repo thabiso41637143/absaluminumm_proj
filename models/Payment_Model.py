@@ -218,7 +218,7 @@ class PaymentManager:
                 )
 
             if st.button("💾 Save Payment", type="primary",
-                         use_container_width=True, key=f"save_quote_pmt_{inv_numb}"):
+                         width='stretch', key=f"save_quote_pmt_{inv_numb}"):
                 if new_payment <= 0:
                     st.warning("Please enter a payment amount greater than R 0.")
                 else:
@@ -325,7 +325,7 @@ class PaymentManager:
                 )
 
             if st.button("💾 Save Payment", type="primary",
-                         use_container_width=True, key=f"save_inv_pmt_{inv_numb}"):
+                         width='stretch', key=f"save_inv_pmt_{inv_numb}"):
                 if new_payment <= 0:
                     st.warning("Please enter a payment amount greater than R 0.")
                 else:
@@ -399,7 +399,7 @@ class PaymentManager:
                 df[col] = pd.to_numeric(df[col], errors="coerce").apply(_money)
 
         st.dataframe(
-            df, hide_index=True, use_container_width=True,
+            df, hide_index=True, width='stretch',
             column_config={
                 "inv_numb":     st.column_config.TextColumn("Invoice #"),
                 "inv_to":       st.column_config.TextColumn("Client"),

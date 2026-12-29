@@ -29,7 +29,7 @@ if user.get_user():
         )
     with refresh_col:
         st.write("")
-        if st.button("🔄 Refresh", use_container_width=True, key="payment_refresh"):
+        if st.button("🔄 Refresh", width='stretch', key="payment_refresh"):
             init_data()
             st.session_state.loaded = True
             st.rerun()

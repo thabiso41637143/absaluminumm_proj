@@ -102,7 +102,7 @@ class JobCalender:
             st.title("🏗️ Jobs In Progress")
         with refresh_col:
             st.write("")   # vertical spacing
-            if st.button("🔄 Refresh", use_container_width=True):
+            if st.button("🔄 Refresh", width='stretch'):
                 # Clear view sentinel so update_database runs on next __init__
                 st.session_state.pop("view_next_job", None)
                 st.rerun()
@@ -173,7 +173,7 @@ class JobCalender:
                 on_click=self.prev_job_list,
                 disabled=(page == 0),
                 type="primary",
-                use_container_width=True,
+                width='stretch',
             )
         with info_col:
             st.markdown(
@@ -188,7 +188,7 @@ class JobCalender:
                 on_click=self.next_job_list,
                 disabled=(page >= last_page),
                 type="primary",
-                use_container_width=True,
+                width='stretch',
             )
 
     def next_job_list(self):
@@ -267,15 +267,15 @@ class JobCalender:
         if current_action is None:
             b1, b2, b3 = st.columns(3)
             with b1:
-                if st.button("✔ Complete", key=f"complete_{inv_numb}", use_container_width=True, type="primary"):
+                if st.button("✔ Complete", key=f"complete_{inv_numb}", width='stretch', type="primary"):
                     st.session_state[action_key] = "complete"
                     st.rerun()
             with b2:
-                if st.button("✏️ Edit", key=f"edit_{inv_numb}", use_container_width=True):
+                if st.button("✏️ Edit", key=f"edit_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "edit"
                     st.rerun()
             with b3:
-                if st.button("📅 Due Date", key=f"due_{inv_numb}", use_container_width=True):
+                if st.button("📅 Due Date", key=f"due_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "duedate"
                     st.rerun()
 
@@ -284,11 +284,11 @@ class JobCalender:
             st.warning(f"Mark **{job.get('inv_to')}** (#{inv_numb}) as complete?")
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("✔ Yes, complete", key=f"yes_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("✔ Yes, complete", key=f"yes_{inv_numb}", type="primary", width='stretch'):
                     st.session_state.pop(action_key, None)
                     self.close_job(job=job)
             with no_col:
-                if st.button("✖ Cancel", key=f"no_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"no_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
 
@@ -333,7 +333,7 @@ class JobCalender:
         )
         save_col, cancel_col = st.columns(2)
         with save_col:
-            if st.button("💾 Save", key=f"save_due_{job.get('inv_numb')}", type="primary", use_container_width=True):
+            if st.button("💾 Save", key=f"save_due_{job.get('inv_numb')}", type="primary", width='stretch'):
                 for j in st.session_state.jobsummary:
                     if j.get("inv_numb") == job.get("inv_numb"):
                         j["duedate"] = new_date
@@ -341,6 +341,6 @@ class JobCalender:
                 st.session_state.pop(action_key, None)
                 st.rerun()
         with cancel_col:
-            if st.button("✖ Cancel", key=f"cancel_due_{job.get('inv_numb')}", use_container_width=True):
+            if st.button("✖ Cancel", key=f"cancel_due_{job.get('inv_numb')}", width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()

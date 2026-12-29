@@ -40,7 +40,7 @@ if not st.session_state.get("user"):
             user_name = st.text_input("Username", placeholder="Enter your username")
             password  = st.text_input("Password", type="password", placeholder="Enter your password")
 
-            if st.button("Login", type="primary", use_container_width=True):
+            if st.button("Login", type="primary", width='stretch'):
                 try:
                     cleaned_username = user_name.strip().lower()
                     user_details = (
@@ -97,7 +97,7 @@ with st.sidebar:
     role = st.session_state.get("user", {}).get("user_role", "—")
     st.markdown(f"*Role: {role}*")
     st.markdown("---")
-    if st.button("🚪 Logout", use_container_width=True):
+    if st.button("🚪 Logout", width='stretch'):
         user.logout()
 
 # ─────────────────────────────────────────────────────────────────────────────

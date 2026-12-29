@@ -105,7 +105,7 @@ class Qoute_Manager:
             st.title("📋 Manage Quotations")
         with refresh_col:
             st.write("")
-            if st.button("🔄 Refresh", use_container_width=True):
+            if st.button("🔄 Refresh", width='stretch'):
                 init_data()
                 st.session_state.loaded = True
                 st.session_state.qout_page = 0
@@ -121,7 +121,7 @@ class Qoute_Manager:
         for i, opt in enumerate(filter_options):
             with cols[i]:
                 btn_type = "primary" if current_filter == opt else "secondary"
-                if st.button(opt, key=f"qout_filter_{opt}", type=btn_type, use_container_width=True):
+                if st.button(opt, key=f"qout_filter_{opt}", type=btn_type, width='stretch'):
                     st.session_state.qout_status_filter = opt
                     st.session_state.qout_page = 0
                     st.rerun()
@@ -142,12 +142,9 @@ class Qoute_Manager:
         end = min(start + size, total)
         page_data = data[start:end]
 
-        for r in range(0, len(page_data), 3):
-            cols = st.columns(3, gap="medium")
-            for col, qout in zip(cols, page_data[r:r + 3]):
-                with col:
-                    with st.container(border=True):
-                        self.set_tiles(qout)
+        for qout in page_data:
+            with st.container(border=True):
+                self.set_tiles(qout)
 
         self._render_pagination(page, last_page, total, start, end)
 
@@ -170,10 +167,10 @@ class Qoute_Manager:
         st.markdown("<hr style='border:1px solid #d1d5db; margin:1rem 0 0.5rem 0;'>", unsafe_allow_html=True)
         close_col, prev_col, info_col, next_col = st.columns([1, 1, 2, 1])
         with close_col:
-            st.button("✖ Close", on_click=self.close_qoutation, use_container_width=True)
+            st.button("✖ Close", on_click=self.close_qoutation, width='stretch')
         with prev_col:
             st.button("◀ Prev", on_click=self.prev_list,
-                      disabled=(page == 0), type="primary", use_container_width=True, key="qout_prev")
+                      disabled=(page == 0), type="primary", width='stretch', key="qout_prev")
         with info_col:
             st.markdown(
                 f"<p style='text-align:center; margin-top:0.5rem; color:#6b7280; font-size:0.9rem;'>"
@@ -183,7 +180,7 @@ class Qoute_Manager:
             )
         with next_col:
             st.button("Next ▶", on_click=self.next_list,
-                      disabled=(page >= last_page), type="primary", use_container_width=True, key="qout_next")
+                      disabled=(page >= last_page), type="primary", width='stretch', key="qout_next")
 
     def _render_close_button(self):
         if st.button("✖ Close", key="qout_close_empty"):
@@ -218,64 +215,62 @@ class Qoute_Manager:
         else:
             badge_colour, badge_label = "#6b7280", f"⚪ {status.upper()}"
 
-        st.markdown(
-            f"<span style='background:{badge_colour}; color:white; padding:2px 10px; "
-            f"border-radius:12px; font-size:0.78rem; font-weight:600;'>{badge_label}</span>",
-            unsafe_allow_html=True,
-        )
-
-        # ── Client & amount ───────────────────────────────────────────────
-        st.markdown(f"### {qout.get('inv_to', '—')}")
-        st.markdown(f"**Quote #:** `{inv_numb}`")
-        st.markdown(
-            f"<p style='font-size:1.1rem; font-weight:700; color:#1f2937;'>"
-            f"R {float(qout.get('total_amount', 0)):.2f}</p>",
-            unsafe_allow_html=True,
-        )
-
-        # ── PDF / Doc buttons ────────────────────────────────────────────
-        pdf_col, doc_col = st.columns(2)
+        # ── Row: info (left) + PDF / Doc (right) ─────────────────────────
+        info_col, pdf_col, doc_col = st.columns([6, 1.2, 1.2], vertical_alignment="center")
+        with info_col:
+            st.markdown(
+                f"<span style='background:{badge_colour}; color:white; padding:2px 10px; "
+                f"border-radius:12px; font-size:0.78rem; font-weight:600;'>{badge_label}</span>"
+                f"<span style='font-size:1.15rem; font-weight:700; margin-left:12px;'>{qout.get('inv_to', '—')}</span>"
+                f"<br><span style='color:#6b7280;'>Quote # <code>{inv_numb}</code></span>"
+                f"&nbsp;&nbsp;·&nbsp;&nbsp;"
+                f"<span style='font-weight:700; color:#1f2937;'>R {float(qout.get('total_amount', 0)):.2f}</span>",
+                unsafe_allow_html=True,
+            )
         with pdf_col:
-            if st.button("📄 PDF", key=f"pdf_{inv_numb}", use_container_width=True):
+            if st.button("📄 PDF", key=f"pdf_{inv_numb}", width='stretch'):
                 webbrowser.open(qout.get("qoute_pdf", ""))
         with doc_col:
-            if st.button("📝 Doc", key=f"doc_{inv_numb}", use_container_width=True):
+            if st.button("📝 Doc", key=f"doc_{inv_numb}", width='stretch'):
                 webbrowser.open(qout.get("qoute_doc", ""))
-
-        st.markdown("<hr style='border:1px dotted #d1d5db; margin:6px 0;'>", unsafe_allow_html=True)
-
         # ── Action buttons ───────────────────────────────────────────────
         action_key = f"qout_action_{inv_numb}"
         current_action = st.session_state.get(action_key)
 
         if current_action is None:
-            b1, b2, b3 = st.columns(3)
+            b1, b2, b3, b4, b5, b6, b7 = st.columns(7)
             with b1:
-                if st.button("✅ Approve", key=f"approve_{inv_numb}", use_container_width=True, type="primary"):
+                if st.button("✅ Approve", key=f"approve_{inv_numb}", width='stretch', type="primary"):
                     st.session_state[action_key] = "approve"
                     st.rerun()
             with b2:
-                if st.button("🧾 Invoice", key=f"invoice_{inv_numb}", use_container_width=True):
+                if st.button("🧾 Invoice", key=f"invoice_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "invoice"
                     st.rerun()
             with b3:
-                if st.button("✏️ Edit", key=f"edit_{inv_numb}", use_container_width=True):
+                if st.button("✏️ Edit", key=f"edit_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "edit"
                     st.rerun()
 
-            b4, b5, b6 = st.columns(3)
             with b4:
-                if st.button("✉️ Email", key=f"email_{inv_numb}", use_container_width=True):
+                if st.button("✉️ Email", key=f"email_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "email"
                     st.rerun()
             with b5:
-                if st.button("📋 Clone", key=f"clone_{inv_numb}", use_container_width=True):
-                    st.session_state[action_key] = "clone"
+                if st.button("💬 WhatsApp", key=f"wa_{inv_numb}", width='stretch'):
+                    st.session_state[action_key] = "whatsapp"
                     st.rerun()
             with b6:
-                if st.button("🗑️ Delete", key=f"delete_{inv_numb}", use_container_width=True):
+                if st.button("📋 Clone", key=f"clone_{inv_numb}", width='stretch'):
+                    st.session_state[action_key] = "clone"
+                    st.rerun()
+            with b7:
+                if st.button("🗑️ Delete", key=f"delete_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "delete"
                     st.rerun()
+
+        elif current_action == "whatsapp":
+            self._whatsapp_qoutation(qout, action_key)
 
         elif current_action == "approve":
             self._action_back_button(action_key, inv_numb, "approve")
@@ -285,11 +280,11 @@ class Qoute_Manager:
             st.warning(f"Convert **{qout.get('inv_to')}** (#{inv_numb}) to an invoice?")
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("✔ Yes, convert", key=f"yes_inv_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("✔ Yes, convert", key=f"yes_inv_{inv_numb}", type="primary", width='stretch'):
                     st.session_state.pop(action_key, None)
                     self.convert_inv(qout=qout)
             with no_col:
-                if st.button("✖ Cancel", key=f"no_inv_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"no_inv_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
 
@@ -309,13 +304,82 @@ class Qoute_Manager:
             st.error(f"Permanently delete quote **#{inv_numb}** for **{qout.get('inv_to')}**? This cannot be undone.")
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("🗑️ Yes, delete", key=f"yes_del_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("🗑️ Yes, delete", key=f"yes_del_{inv_numb}", type="primary", width='stretch'):
                     st.session_state.pop(action_key, None)
                     self.delete_qoutation(qout=qout)
             with no_col:
-                if st.button("✖ Cancel", key=f"no_del_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"no_del_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
+
+    def _whatsapp_qoutation(self, qout, action_key):
+        inv_numb = qout.get("inv_numb")
+        pdf_url  = qout.get("qoute_pdf") or ""
+        details  = self.get_qout_details(inv_numb) or {}
+        phone    = str(details.get("cust_numb") or "").strip()
+        total    = float(qout.get("total_amount") or 0)
+        totals   = self.get_qout_totals(inv_numb) or {}
+        deposit  = float(totals.get("deposit") or 0)
+        if deposit <= 0:
+            deposit = total  # no deposit set: full amount is due upfront
+
+        st.markdown(f"**💬 WhatsApp Quotation — {inv_numb}**")
+
+        if not pdf_url:
+            st.warning("⚠️ This quotation has no PDF yet, so there is nothing to send.")
+            if st.button("✖ Close", key=f"wa_close_nopdf_{inv_numb}", width='stretch'):
+                st.session_state.pop(action_key, None)
+                st.rerun()
+            return
+
+        # Normalise to international format. South African 07X... -> 277X...
+        digits = re.sub(r"\D", "", phone)
+        if digits.startswith("0") and len(digits) == 10:
+            digits = "27" + digits[1:]
+
+        default_msg = (
+            f"Dear {qout.get('inv_to') or 'Customer'},\n\n"
+            f"Please find your ABSALUMINUM quotation {inv_numb} here:\n"
+            f"{pdf_url}\n\n"
+            f"Total Amount: R {total:,.2f}\n"
+            f"Deposit Required: R {deposit:,.2f}\n\n"
+            f"Thank you for your business."
+        )
+
+        phone_key, msg_key = f"wa_phone_{inv_numb}", f"wa_msg_{inv_numb}"
+        st.text_input("WhatsApp Number (with country code)", value=digits,
+                      key=phone_key, placeholder="e.g. 27711234567")
+        st.text_area("Message", value=default_msg, height=160, key=msg_key)
+
+        wa_number = re.sub(r"\D", "", str(st.session_state.get(phone_key) or digits))
+        message   = str(st.session_state.get(msg_key) or default_msg)
+
+        # Option 1: send the PDF as a real attachment via Twilio
+        if st.button("📎 Send PDF via WhatsApp (Twilio)", type="primary",
+                     key=f"wa_twilio_{inv_numb}", width='stretch'):
+            if not wa_number:
+                st.error("Enter a WhatsApp number first.")
+            else:
+                # Convert the Drive "view" link to a direct-download link Twilio can fetch
+                m = re.search(r"/d/([a-zA-Z0-9_-]+)", pdf_url)
+                direct_url = (f"https://drive.google.com/uc?export=download&id={m.group(1)}"
+                              if m else pdf_url)
+                twilio_msg = message.replace(pdf_url, "").strip()  # PDF is attached
+                with st.spinner("Sending via WhatsApp…"):
+                    ok, info = send_whatsapp_pdf(wa_number, direct_url, twilio_msg)
+                if ok:
+                    st.success(f"✅ {info}")
+                else:
+                    st.error(f"❌ {info}")
+
+        # Option 2: open WhatsApp with the message and PDF link pre-filled
+        st.link_button("💬 Open WhatsApp (send manually)",
+                       f"https://wa.me/{wa_number}?text={requests.utils.quote(message)}",
+                       width='stretch')
+
+        if st.button("✖ Close", key=f"wa_close_{inv_numb}", width='stretch'):
+            st.session_state.pop(action_key, None)
+            st.rerun()
 
     def _action_back_button(self, action_key, inv_numb, suffix):
         if st.button("← Back", key=f"back_{suffix}_{inv_numb}"):
@@ -582,7 +646,7 @@ class Qoute_Manager:
             left, spacer, right = st.columns([1, 2, 1])
             with left:
                 inv_numb_key = str(invoice_details.get("inv_numb"))
-                if st.button("🧾 Generate Invoice", key=f"generate_{inv_numb_key}", type="primary", use_container_width=True):
+                if st.button("🧾 Generate Invoice", key=f"generate_{inv_numb_key}", type="primary", width='stretch'):
                     gen_inv_url = (
                         "https://script.google.com/macros/s/"
                         "AKfycbw5AToPOc7vpUhNGLLQ-9SEaWiXTXkBRDny8AiLBPwgUwCV"
@@ -599,7 +663,7 @@ class Qoute_Manager:
                     st.session_state.loaded = True
                     st.rerun()
             with right:
-                if st.button("✖ Cancel", key=f"cancel_inv_{inv_numb_key}", type="secondary", use_container_width=True):
+                if st.button("✖ Cancel", key=f"cancel_inv_{inv_numb_key}", type="secondary", width='stretch'):
                     st.session_state.update_qoutation = False
                     st.session_state.current_job_qout = False
                     st.rerun()
@@ -659,7 +723,7 @@ class Qoute_Manager:
 
             send_col, cancel_col, _ = st.columns([1, 1, 3])
             with send_col:
-                if st.button("📤 Send", key=f"send_{qout.get('inv_numb')}", type="primary", use_container_width=True):
+                if st.button("📤 Send", key=f"send_{qout.get('inv_numb')}", type="primary", width='stretch'):
                     supabase.table("InvoiceDetails").update({"cust_email": email}).eq("inv_numb", qout.get("inv_numb")).execute()
                     base_url = (
                         "https://script.google.com/macros/s/"
@@ -675,7 +739,7 @@ class Qoute_Manager:
                     st.session_state.update_invoice = False
                     st.rerun()
             with cancel_col:
-                if st.button("✖ Cancel", key=f"cancel_{qout.get('inv_numb')}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"cancel_{qout.get('inv_numb')}", width='stretch'):
                     st.session_state.update_qoutation = False
                     st.session_state.send_email_flag = False
                     st.session_state.update_invoice = False

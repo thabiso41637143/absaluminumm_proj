@@ -96,7 +96,7 @@ class ItemSalesUI:
             st.title("🛒 Item Sales")
         with refresh_col:
             st.write("")
-            if st.button("🔄 Refresh", use_container_width=True, key="sales_refresh"):
+            if st.button("🔄 Refresh", width='stretch', key="sales_refresh"):
                 load_item_sales()
                 load_item_catalogue()
                 st.rerun()
@@ -112,7 +112,7 @@ class ItemSalesUI:
             with col:
                 btn_type = "primary" if view == target else "secondary"
                 if st.button(label, key=f"sales_nav_{target}", type=btn_type,
-                             use_container_width=True):
+                             width='stretch'):
                     if target != view:
                         _clear_sale_form()
                     st.session_state[SALE_VIEW_KEY] = target
@@ -154,7 +154,7 @@ class ItemSalesUI:
         for fc, opt in zip(f_cols, statuses):
             with fc:
                 t = "primary" if current == opt else "secondary"
-                if st.button(opt, key=f"sl_filter_{opt}", type=t, use_container_width=True):
+                if st.button(opt, key=f"sl_filter_{opt}", type=t, width='stretch'):
                     st.session_state.sales_list_filter = opt
                     st.rerun()
 
@@ -217,15 +217,15 @@ class ItemSalesUI:
             self._sale_summary()
             ec, fc, cc = st.columns(3)
             with ec:
-                if st.button("✏️ Edit", use_container_width=True, key="sale_edit_btn"):
+                if st.button("✏️ Edit", width='stretch', key="sale_edit_btn"):
                     st.session_state.sale_finalise = False
                     st.rerun()
             with fc:
                 if st.button("✅ Confirm Sale", type="primary",
-                             use_container_width=True, key="sale_confirm_btn"):
+                             width='stretch', key="sale_confirm_btn"):
                     self._submit_sale()
             with cc:
-                if st.button("✖ Cancel", use_container_width=True, key="sale_cancel_btn"):
+                if st.button("✖ Cancel", width='stretch', key="sale_cancel_btn"):
                     _clear_sale_form()
                     st.session_state[SALE_VIEW_KEY] = "list"
                     st.rerun()
@@ -265,7 +265,7 @@ class ItemSalesUI:
             rc, _ = st.columns([1, 3])
             with rc:
                 if st.button("📋 Review Sale", type="primary",
-                             use_container_width=True,
+                             width='stretch',
                              disabled=bool(missing),
                              key="sale_review_btn"):
                     self._snapshot()
@@ -297,7 +297,7 @@ class ItemSalesUI:
             with gc:
                 t = "primary" if current == opt else "secondary"
                 if st.button(opt, key=f"sale_gf_{opt}", type=t,
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state.sale_group_filter = opt
                     st.rerun()
 
@@ -371,7 +371,7 @@ class ItemSalesUI:
         ac, _ = st.columns([1, 4])
         with ac:
             if st.button("➕ Add to Cart", type="primary",
-                         use_container_width=True, key="sale_add_to_cart"):
+                         width='stretch', key="sale_add_to_cart"):
                 self._add_to_cart()
 
         # Show current cart
@@ -401,7 +401,7 @@ class ItemSalesUI:
             clear_col, _ = st.columns([1, 5])
             with clear_col:
                 if st.button("🗑️ Clear Cart", key="sale_clear_cart",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state.pop("sale_items_df", None)
                     st.rerun()
 
@@ -837,34 +837,34 @@ class ItemSalesUI:
             b1, b2, b3 = st.columns(3)
             with b1:
                 if st.button("💳 Payment", key=f"sale_pay_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[action_key] = "payment"
                     st.rerun()
             with b2:
                 if st.button("🔄 Status", key=f"sale_status_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[action_key] = "status"
                     st.rerun()
             with b3:
                 if st.button("🗑️ Delete", key=f"sale_del_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[action_key] = "delete"
                     st.rerun()
 
             b4, b5, b6 = st.columns(3)
             with b4:
                 if st.button("🔁 Regenerate", key=f"sale_regen_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[action_key] = "regenerate"
                     st.rerun()
             with b5:
                 if st.button("✉️ Email", key=f"sale_email_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[action_key] = "email"
                     st.rerun()
             with b6:
                 if st.button("💬 WhatsApp", key=f"sale_wa_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[action_key] = "whatsapp"
                     st.rerun()
 
@@ -892,11 +892,11 @@ class ItemSalesUI:
             yc, nc = st.columns(2)
             with yc:
                 if st.button("🗑️ Yes, delete", type="primary",
-                             key=f"sale_del_yes_{sale_id}", use_container_width=True):
+                             key=f"sale_del_yes_{sale_id}", width='stretch'):
                     self._delete_sale(sale, action_key)
             with nc:
                 if st.button("✖ Cancel", key=f"sale_del_no_{sale_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
 
@@ -918,7 +918,7 @@ class ItemSalesUI:
         sc, cc = st.columns(2)
         with sc:
             if st.button("💾 Save Payment", type="primary",
-                         key=f"pay_save_{sale_id}", use_container_width=True):
+                         key=f"pay_save_{sale_id}", width='stretch'):
                 new_paid = paid + float(new_payment)
                 new_out  = max(total - new_paid, 0.0)
                 new_status = (
@@ -941,7 +941,7 @@ class ItemSalesUI:
                     st.error(f"❌ Could not record payment: {ex}")
         with cc:
             if st.button("✖ Cancel", key=f"pay_cancel_{sale_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()
 
@@ -958,7 +958,7 @@ class ItemSalesUI:
         sc, cc = st.columns(2)
         with sc:
             if st.button("💾 Save Status", type="primary",
-                         key=f"status_save_{sale_id}", use_container_width=True):
+                         key=f"status_save_{sale_id}", width='stretch'):
                 try:
                     supabase.table("ItemSales").update({"status": new_status})\
                         .eq("sale_id", sale_id).execute()
@@ -971,7 +971,7 @@ class ItemSalesUI:
                     st.error(f"❌ Could not update status: {ex}")
         with cc:
             if st.button("✖ Cancel", key=f"status_cancel_{sale_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()
 
@@ -1001,7 +1001,7 @@ class ItemSalesUI:
         gc, cc = st.columns(2)
         with gc:
             if st.button("🔁 Generate Now", type="primary",
-                         key=f"regen_go_{sale_id}", use_container_width=True):
+                         key=f"regen_go_{sale_id}", width='stretch'):
                 gas_url = st.session_state.get("_sale_gas_url", "")
                 if not gas_url:
                     st.error("❌ GAS URL not configured.")
@@ -1033,7 +1033,7 @@ class ItemSalesUI:
                             st.error(f"❌ {ex}")
         with cc:
             if st.button("✖ Cancel", key=f"regen_cancel_{sale_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()
 
@@ -1052,7 +1052,7 @@ class ItemSalesUI:
                 "Use **🔁 Regenerate** first, then come back to email it."
             )
             if st.button("✖ Cancel", key=f"email_cancel_nopdf_{sale_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()
             return
@@ -1082,7 +1082,7 @@ class ItemSalesUI:
         sc, cc = st.columns(2)
         with sc:
             if st.button("✉️ Send Email", type="primary",
-                         key=f"email_send_{sale_id}", use_container_width=True):
+                         key=f"email_send_{sale_id}", width='stretch'):
                 if not to_email or "@" not in to_email:
                     st.warning("⚠️ Enter a valid email address.")
                 else:
@@ -1111,7 +1111,7 @@ class ItemSalesUI:
                             st.error(f"❌ {ex}")
         with cc:
             if st.button("✖ Cancel", key=f"email_cancel_{sale_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()
 
@@ -1137,7 +1137,7 @@ class ItemSalesUI:
                 "Use **🔁 Regenerate** first so the PDF link can be included."
             )
             if st.button("✖ Cancel", key=f"wa_cancel_nopdf_{sale_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop(action_key, None)
                 st.rerun()
             return
@@ -1186,7 +1186,7 @@ class ItemSalesUI:
             "Requires Twilio credentials in .env."
         )
         if st.button("📎 Send PDF via WhatsApp (Twilio)", type="primary",
-                     key=f"wa_twilio_{sale_id}", use_container_width=True):
+                     key=f"wa_twilio_{sale_id}", width='stretch'):
             # Convert the Drive "view" link to a direct-download link Twilio can fetch
             m = re.search(r"/d/([a-zA-Z0-9_-]+)", pdf_url)
             direct_url = (
@@ -1218,7 +1218,7 @@ class ItemSalesUI:
 
         st.write("")
         if st.button("✖ Close", key=f"wa_cancel_{sale_id}",
-                     use_container_width=True):
+                     width='stretch'):
             st.session_state.pop(action_key, None)
             st.rerun()
 

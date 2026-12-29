@@ -81,7 +81,7 @@ class InvManager:
             st.title("🧾 Manage Invoices")
         with refresh_col:
             st.write("")
-            if st.button("🔄 Refresh", use_container_width=True):
+            if st.button("🔄 Refresh", width='stretch'):
                 self.update_database()
                 st.session_state.inv_page = 0
                 st.rerun()
@@ -96,7 +96,7 @@ class InvManager:
         for i, opt in enumerate(filter_options):
             with cols[i]:
                 btn_type = "primary" if current_filter == opt else "secondary"
-                if st.button(opt, key=f"inv_filter_{opt}", type=btn_type, use_container_width=True):
+                if st.button(opt, key=f"inv_filter_{opt}", type=btn_type, width='stretch'):
                     st.session_state.inv_status_filter = opt
                     st.session_state.inv_page = 0
                     st.rerun()
@@ -117,12 +117,9 @@ class InvManager:
         end       = min(start + size, total)
         page_data = data[start:end]
 
-        for r in range(0, len(page_data), 3):
-            cols = st.columns(3, gap="medium")
-            for col, inv in zip(cols, page_data[r:r + 3]):
-                with col:
-                    with st.container(border=True):
-                        self.set_inv_tile(inv)
+        for inv in page_data:
+            with st.container(border=True):
+                self.set_inv_tile(inv)
 
         self._render_pagination(page, last_page, total, start, end)
 
@@ -144,10 +141,10 @@ class InvManager:
         st.markdown("<hr style='border:1px solid #d1d5db; margin:1rem 0 0.5rem 0;'>", unsafe_allow_html=True)
         close_col, prev_col, info_col, next_col = st.columns([1, 1, 2, 1])
         with close_col:
-            st.button("✖ Close", on_click=self.close_inv, use_container_width=True, key="inv_close_btn")
+            st.button("✖ Close", on_click=self.close_inv, width='stretch', key="inv_close_btn")
         with prev_col:
             st.button("◀ Prev", on_click=self.prev_list,
-                      disabled=(page == 0), type="primary", use_container_width=True, key="inv_prev")
+                      disabled=(page == 0), type="primary", width='stretch', key="inv_prev")
         with info_col:
             st.markdown(
                 f"<p style='text-align:center; margin-top:0.5rem; color:#6b7280; font-size:0.9rem;'>"
@@ -157,7 +154,7 @@ class InvManager:
             )
         with next_col:
             st.button("Next ▶", on_click=self.next_list,
-                      disabled=(page >= last_page), type="primary", use_container_width=True, key="inv_next")
+                      disabled=(page >= last_page), type="primary", width='stretch', key="inv_next")
 
     def _render_close_button(self):
         if st.button("✖ Close", key="inv_close_empty"):
@@ -183,17 +180,7 @@ class InvManager:
         else:
             badge_colour, badge_label = "#6b7280", f"⚪ {status.upper()}"
 
-        st.markdown(
-            f"<span style='background:{badge_colour}; color:white; padding:2px 10px; "
-            f"border-radius:12px; font-size:0.78rem; font-weight:600;'>{badge_label}</span>",
-            unsafe_allow_html=True,
-        )
-
-        # ── Client & amount ───────────────────────────────────────────────
-        st.markdown(f"### {inv.get('inv_to', '—')}")
-        st.markdown(f"**Invoice #:** `{inv_numb}`")
-
-        # Outstanding amount chip
+        # ── Row: info (left) + PDF / Doc (right) ─────────────────────────
         if out_amount <= 0:
             chip_style = "background:#dcfce7; color:#166534; border:1px solid #86efac;"
             chip_text  = "💚 Fully Paid"
@@ -201,62 +188,63 @@ class InvManager:
             chip_style = "background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5;"
             chip_text  = f"⚠️ Outstanding: R {out_amount:,.2f}"
 
-        st.markdown(
-            f"<div style='{chip_style} padding:4px 12px; border-radius:20px; "
-            f"font-size:0.82rem; display:inline-block; margin:4px 0 8px 0;'>"
-            f"{chip_text}</div>",
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(f"**Total:** R {total_amount:,.2f} &nbsp;|&nbsp; **Paid:** R {paid_amount:,.2f}")
-
-        # ── PDF / Doc buttons ────────────────────────────────────────────
-        pdf_col, doc_col = st.columns(2)
+        info_col, pdf_col, doc_col = st.columns([6, 1.2, 1.2], vertical_alignment="center")
+        with info_col:
+            st.markdown(
+                f"<span style='background:{badge_colour}; color:white; padding:2px 10px; "
+                f"border-radius:12px; font-size:0.78rem; font-weight:600;'>{badge_label}</span>"
+                f"<span style='font-size:1.15rem; font-weight:700; margin-left:12px;'>{inv.get('inv_to', '—')}</span>"
+                f"<span style='{chip_style} padding:2px 10px; border-radius:20px; font-size:0.8rem; "
+                f"margin-left:12px;'>{chip_text}</span>"
+                f"<br><span style='color:#6b7280;'>Invoice # <code>{inv_numb}</code></span>"
+                f"&nbsp;&nbsp;·&nbsp;&nbsp;<b>Total:</b> R {total_amount:,.2f}"
+                f"&nbsp;&nbsp;·&nbsp;&nbsp;<b>Paid:</b> R {paid_amount:,.2f}",
+                unsafe_allow_html=True,
+            )
         with pdf_col:
-            if st.button("📄 PDF", key=f"pdf_{inv_numb}", use_container_width=True):
+            if st.button("📄 PDF", key=f"pdf_{inv_numb}", width='stretch'):
                 webbrowser.open(inv.get("inv_pdf", ""))
         with doc_col:
-            if st.button("📝 Doc", key=f"doc_{inv_numb}", use_container_width=True):
+            if st.button("📝 Doc", key=f"doc_{inv_numb}", width='stretch'):
                 webbrowser.open(inv.get("inv_doc", ""))
-
-        st.markdown("<hr style='border:1px dotted #d1d5db; margin:6px 0;'>", unsafe_allow_html=True)
-
         # ── Action buttons ───────────────────────────────────────────────
         action_key     = f"inv_action_{inv_numb}"
         current_action = st.session_state.get(action_key)
 
         if current_action is None:
-            b1, b2, b3 = st.columns(3)
+            b1, b2, b2w, b3, b4, b5, b6, b7 = st.columns(8)
             with b1:
-                if st.button("✏️ Edit", key=f"edit_{inv_numb}", use_container_width=True):
+                if st.button("✏️ Edit", key=f"edit_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "edit"
                     st.rerun()
             with b2:
-                if st.button("✉️ Email", key=f"email_{inv_numb}", use_container_width=True):
+                if st.button("✉️ Email", key=f"email_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "email"
                     st.rerun()
+            with b2w:
+                if st.button("💬 WhatsApp", key=f"wa_{inv_numb}", width='stretch'):
+                    st.session_state[action_key] = "whatsapp"
+                    st.rerun()
             with b3:
-                if st.button("📋 Clone", key=f"clone_{inv_numb}", use_container_width=True):
+                if st.button("📋 Clone", key=f"clone_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "clone"
                     st.rerun()
 
-            b4, b5 = st.columns(2)
             with b4:
-                if st.button("💳 Payment", key=f"payment_{inv_numb}", use_container_width=True):
+                if st.button("💳 Payment", key=f"payment_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "payment"
                     st.rerun()
             with b5:
-                if st.button("🔁 To Quote", key=f"toquote_{inv_numb}", use_container_width=True):
+                if st.button("🔁 To Quote", key=f"toquote_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "toquote"
                     st.rerun()
 
-            b6, b7 = st.columns(2)
             with b6:
-                if st.button("⏪ Incomplete", key=f"incomplete_{inv_numb}", use_container_width=True):
+                if st.button("⏪ Incomplete", key=f"incomplete_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "incomplete"
                     st.rerun()
             with b7:
-                if st.button("🗑️ Delete", key=f"delete_{inv_numb}", use_container_width=True):
+                if st.button("🗑️ Delete", key=f"delete_{inv_numb}", width='stretch'):
                     st.session_state[action_key] = "delete"
                     st.rerun()
         elif current_action == "edit":
@@ -270,6 +258,9 @@ class InvManager:
             st.session_state.update_invoice = True
             st.rerun()
 
+        elif current_action == "whatsapp":
+            self._whatsapp_inv(inv, action_key)
+
         elif current_action == "clone":
             st.session_state.pop(action_key, None)
             self.clone_inv(inv=inv)
@@ -281,11 +272,11 @@ class InvManager:
             st.warning(f"Convert invoice **#{inv_numb}** back to a Quotation? This will remove the invoice record.")
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("✔ Yes, convert", key=f"yes_toquote_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("✔ Yes, convert", key=f"yes_toquote_{inv_numb}", type="primary", width='stretch'):
                     st.session_state.pop(action_key, None)
                     self.inv_to_qout(inv=inv)
             with no_col:
-                if st.button("✖ Cancel", key=f"no_toquote_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"no_toquote_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
 
@@ -293,11 +284,11 @@ class InvManager:
             st.warning(f"Mark invoice **#{inv_numb}** as Incomplete (back to In Progress)?")
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("✔ Yes", key=f"yes_incomplete_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("✔ Yes", key=f"yes_incomplete_{inv_numb}", type="primary", width='stretch'):
                     st.session_state.pop(action_key, None)
                     self.mark_as_incomplete(inv=inv)
             with no_col:
-                if st.button("✖ Cancel", key=f"no_incomplete_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"no_incomplete_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
 
@@ -305,13 +296,76 @@ class InvManager:
             st.error(f"Permanently delete invoice **#{inv_numb}** for **{inv.get('inv_to')}**? This cannot be undone.")
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("🗑️ Yes, delete", key=f"yes_del_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("🗑️ Yes, delete", key=f"yes_del_{inv_numb}", type="primary", width='stretch'):
                     st.session_state.pop(action_key, None)
                     self.delete_inv(inv=inv)
             with no_col:
-                if st.button("✖ Cancel", key=f"no_del_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"no_del_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
+
+    def _whatsapp_inv(self, inv, action_key):
+        inv_numb = inv.get("inv_numb")
+        pdf_url  = inv.get("inv_pdf") or ""
+        details  = st.session_state.get("_inv_details_idx", {}).get(inv_numb) or {}
+        phone    = str(details.get("cust_numb") or inv.get("cust_numb") or "").strip()
+        total    = float(inv.get("total_amount") or 0)
+
+        st.markdown(f"**💬 WhatsApp Invoice — {inv_numb}**")
+
+        if not pdf_url:
+            st.warning("⚠️ This invoice has no PDF yet, so there is nothing to send.")
+            if st.button("✖ Close", key=f"wa_close_nopdf_{inv_numb}", width='stretch'):
+                st.session_state.pop(action_key, None)
+                st.rerun()
+            return
+
+        # Normalise to international format. South African 07X... -> 277X...
+        digits = re.sub(r"\D", "", phone)
+        if digits.startswith("0") and len(digits) == 10:
+            digits = "27" + digits[1:]
+
+        default_msg = (
+            f"Dear {inv.get('inv_to') or 'Customer'},\n\n"
+            f"Please find your ABSALUMINUM invoice {inv_numb} here:\n"
+            f"{pdf_url}\n\n"
+            f"Total Amount: R {total:,.2f}\n\n"
+            f"Thank you for your business."
+        )
+
+        phone_key, msg_key = f"wa_phone_{inv_numb}", f"wa_msg_{inv_numb}"
+        st.text_input("WhatsApp Number (with country code)", value=digits,
+                      key=phone_key, placeholder="e.g. 27711234567")
+        st.text_area("Message", value=default_msg, height=160, key=msg_key)
+
+        wa_number = re.sub(r"\D", "", str(st.session_state.get(phone_key) or digits))
+        message   = str(st.session_state.get(msg_key) or default_msg)
+
+        # Option 1: send the PDF as a real attachment via Twilio
+        if st.button("📎 Send PDF via WhatsApp (Twilio)", type="primary",
+                     key=f"wa_twilio_{inv_numb}", width='stretch'):
+            if not wa_number:
+                st.error("Enter a WhatsApp number first.")
+            else:
+                m = re.search(r"/d/([a-zA-Z0-9_-]+)", pdf_url)
+                direct_url = (f"https://drive.google.com/uc?export=download&id={m.group(1)}"
+                              if m else pdf_url)
+                twilio_msg = message.replace(pdf_url, "").strip()  # PDF is attached
+                with st.spinner("Sending via WhatsApp…"):
+                    ok, info = send_whatsapp_pdf(wa_number, direct_url, twilio_msg)
+                if ok:
+                    st.success(f"✅ {info}")
+                else:
+                    st.error(f"❌ {info}")
+
+        # Option 2: open WhatsApp with the message and PDF link pre-filled
+        st.link_button("💬 Open WhatsApp (send manually)",
+                       f"https://wa.me/{wa_number}?text={requests.utils.quote(message)}",
+                       width='stretch')
+
+        if st.button("✖ Close", key=f"wa_close_{inv_numb}", width='stretch'):
+            st.session_state.pop(action_key, None)
+            st.rerun()
 
     def _back_button(self, action_key, inv_numb, suffix):
         if st.button("← Back", key=f"back_{suffix}_{inv_numb}"):
@@ -444,7 +498,7 @@ class InvManager:
 
             col_edit, col_generate, col_cancel = st.columns([1, 1, 1])
             with col_edit:
-                if st.button("✏️ Edit Details", use_container_width=True, key="edit_details_inv"):
+                if st.button("✏️ Edit Details", width='stretch', key="edit_details_inv"):
                     # Restore form values and go back to Step 1
                     for key in ("Invto", "cust_tax", "email", "contnumb", "adr",
                                 "custtype", "Invnumb", "date", "duedate", "order_number"):
@@ -466,10 +520,10 @@ class InvManager:
                     st.rerun()
             with col_generate:
                 if st.button("🔄 Generate Invoice", type="primary",
-                             use_container_width=True, key="generate_inv_btn"):
+                             width='stretch', key="generate_inv_btn"):
                     self._save_and_regenerate_inv(gas_url)
             with col_cancel:
-                if st.button("✖ Cancel", use_container_width=True, key="cancel_inv_summary"):
+                if st.button("✖ Cancel", width='stretch', key="cancel_inv_summary"):
                     st.session_state.finalise_details = False
                     st.rerun()
             return
@@ -695,7 +749,7 @@ class InvManager:
 
             save_col, cancel_col = st.columns(2)
             with save_col:
-                if st.button("💾 Save Payment", key=f"save_pmt_{inv_numb}", type="primary", use_container_width=True):
+                if st.button("💾 Save Payment", key=f"save_pmt_{inv_numb}", type="primary", width='stretch'):
                     if new_payment <= 0:
                         st.warning("Please enter a payment amount greater than R 0.")
                     else:
@@ -717,7 +771,7 @@ class InvManager:
                             st.error(f"Failed to save payment: {e}")
                             print(f"[update_inv_payment] error: {e}")
             with cancel_col:
-                if st.button("✖ Cancel", key=f"cancel_pmt_{inv_numb}", use_container_width=True):
+                if st.button("✖ Cancel", key=f"cancel_pmt_{inv_numb}", width='stretch'):
                     st.session_state.pop(action_key, None)
                     st.rerun()
 
@@ -830,7 +884,7 @@ class InvManager:
         st.dataframe(
             inv_df,
             hide_index=True,
-            width="stretch",      # replaces deprecated use_container_width=True
+            width="stretch",      # replaces deprecated width='stretch'
             column_config={
                 "inv_numb":     st.column_config.TextColumn("Inv Number"),
                 "inv_to":       st.column_config.TextColumn("Invoiced To"),
@@ -850,7 +904,7 @@ class InvManager:
             st.title("🧾 Invoices")
         with refresh_col:
             st.write("")
-            if st.button("🔄 Refresh", use_container_width=True, key="inv_list_refresh"):
+            if st.button("🔄 Refresh", width='stretch', key="inv_list_refresh"):
                 self.update_database()
                 st.rerun()
 

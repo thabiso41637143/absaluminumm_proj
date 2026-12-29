@@ -1,4 +1,4 @@
-﻿import models.Model as _M
+import models.Model as _M
 from models.Model import *
 
 # ---------------------------------------------------------------------------
@@ -167,7 +167,7 @@ class ItemCatalogueUI:
             st.title("📦 Items")
         with refresh_col:
             st.write("")
-            if st.button("🔄 Refresh", use_container_width=True, key="items_refresh"):
+            if st.button("🔄 Refresh", width='stretch', key="items_refresh"):
                 load_item_catalogue()
                 st.rerun()
 
@@ -192,7 +192,7 @@ class ItemCatalogueUI:
             with col:
                 btn_type = "primary" if view == target else "secondary"
                 if st.button(label, key=f"items_nav_{target}",
-                             type=btn_type, use_container_width=True):
+                             type=btn_type, width='stretch'):
                     self._set_view("list" if view == target else target)
 
         st.markdown("<hr style='border:1px solid #d1d5db; margin:0.5rem 0 1rem 0;'>",
@@ -215,7 +215,7 @@ class ItemCatalogueUI:
             with col:
                 t = "primary" if current == opt else "secondary"
                 if st.button(opt, key=f"gf_{key}_{opt}", type=t,
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state[key] = opt
                     st.rerun()
         return current
@@ -341,7 +341,7 @@ class ItemCatalogueUI:
         add_col, _ = st.columns([1, 3])
         with add_col:
             if st.button("➕ Add Group", key="items_add_group_btn",
-                         use_container_width=True):
+                         width='stretch'):
                 name = (new_group or "").strip()
                 if not name:
                     st.warning("⚠️ Type the new group name first.")
@@ -428,7 +428,7 @@ class ItemCatalogueUI:
                                     key="items_add_sys_price")
 
         if st.button("💾 Save Item", type="primary",
-                     key="items_add_save", use_container_width=True):
+                     key="items_add_save", width='stretch'):
             self._do_add_item()
 
     def _do_add_item(self):
@@ -564,11 +564,11 @@ class ItemCatalogueUI:
             with sc:
                 if st.button("💾 Save Item Details", type="primary",
                              key=f"items_upd_save_{item_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     self._do_update_item(item_id)
             with cc:
                 if st.button("✖ Cancel", key=f"items_upd_cancel_{item_id}",
-                             use_container_width=True):
+                             width='stretch'):
                     st.session_state.pop("items_update_select", None)
                     st.session_state.pop("_items_update_current_id", None)
                     st.rerun()
@@ -647,7 +647,7 @@ class ItemCatalogueUI:
                             st.caption("_No spec defined_")
                     with h2:
                         if st.button("✏️", key=f"sme_{ref_id}",
-                                     use_container_width=True, help="Edit"):
+                                     width='stretch', help="Edit"):
                             st.session_state[f"{skey}_editing"] = True
                             st.rerun()
 
@@ -665,7 +665,7 @@ class ItemCatalogueUI:
                         with sc:
                             if st.button("💾 Save", type="primary",
                                          key=f"{skey}_save",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 new_name = str(st.session_state.get(f"{skey}_name") or "").strip()
                                 new_spec = str(st.session_state.get(f"{skey}_spec") or "").strip() or None
                                 if not new_name:
@@ -684,7 +684,7 @@ class ItemCatalogueUI:
                                         st.error(f"❌ {ex}")
                         with cc:
                             if st.button("✖ Cancel", key=f"{skey}_cancel",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 st.session_state.pop(f"{skey}_editing", None)
                                 st.rerun()
         else:
@@ -701,7 +701,7 @@ class ItemCatalogueUI:
                 st.text_area("Spec", key="new_master_spec", height=90,
                              placeholder="e.g. AGW profiles with 6mm clear glass")
             if st.button("💾 Save System", type="primary",
-                         key="new_master_save", use_container_width=True):
+                         key="new_master_save", width='stretch'):
                 name = str(st.session_state.get("new_master_name") or "").strip()
                 spec = str(st.session_state.get("new_master_spec") or "").strip() or None
                 if not name:
@@ -779,11 +779,11 @@ class ItemCatalogueUI:
                         st.markdown(f"R {price:,.2f}")
                     with h3:
                         if st.button("✏️", key=f"ae_{sid}",
-                                     use_container_width=True, help="Edit price"):
+                                     width='stretch', help="Edit price"):
                             st.session_state[f"{skey}_editing"] = True
                             st.rerun()
                         if st.button("🗑️", key=f"ad_{sid}",
-                                     use_container_width=True, help="Remove"):
+                                     width='stretch', help="Remove"):
                             st.session_state[f"{skey}_confirm_del"] = True
                             st.rerun()
 
@@ -796,7 +796,7 @@ class ItemCatalogueUI:
                         with sc2:
                             if st.button("💾 Save Price", type="primary",
                                          key=f"{skey}_save",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 new_price = _num(st.session_state.get(f"{skey}_price"), 0.0)
                                 if not new_price or new_price <= 0:
                                     st.warning("⚠️ Price must be greater than R 0.")
@@ -813,7 +813,7 @@ class ItemCatalogueUI:
                                         st.error(f"❌ {ex}")
                         with cc2:
                             if st.button("✖ Cancel", key=f"{skey}_cancel",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 st.session_state.pop(f"{skey}_editing", None)
                                 st.rerun()
 
@@ -824,7 +824,7 @@ class ItemCatalogueUI:
                         with y2:
                             if st.button("🗑️ Yes", type="primary",
                                          key=f"{skey}_del_yes",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 try:
                                     supabase.table("ItemSystems")\
                                         .delete().eq("system_id", sid).execute()
@@ -836,7 +836,7 @@ class ItemCatalogueUI:
                                     st.error(f"❌ {ex}")
                         with n2:
                             if st.button("✖ Cancel", key=f"{skey}_del_no",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 st.session_state.pop(f"{skey}_confirm_del", None)
                                 st.rerun()
         else:
@@ -873,7 +873,7 @@ class ItemCatalogueUI:
 
             if st.button("💾 Add Association", type="primary",
                          key=f"new_assoc_save_{item_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 if not chosen_sys:
                     st.warning("⚠️ Select a system first.")
                 else:
@@ -923,11 +923,11 @@ class ItemCatalogueUI:
                     with h2: st.markdown(f"R {price:,.2f}")
                     with h3:
                         if st.button("✏️", key=f"ui_ae_{sid}",
-                                     use_container_width=True):
+                                     width='stretch'):
                             st.session_state[f"{skey}_editing"] = True
                             st.rerun()
                         if st.button("🗑️", key=f"ui_ad_{sid}",
-                                     use_container_width=True):
+                                     width='stretch'):
                             st.session_state[f"{skey}_del"] = True
                             st.rerun()
                     if st.session_state.get(f"{skey}_editing"):
@@ -938,7 +938,7 @@ class ItemCatalogueUI:
                         with sc2:
                             if st.button("💾 Save", type="primary",
                                          key=f"{skey}_save",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 new_p = _num(st.session_state.get(f"{skey}_price"), 0.0)
                                 if not new_p or new_p <= 0:
                                     st.warning("⚠️ Price must be > R 0.")
@@ -955,7 +955,7 @@ class ItemCatalogueUI:
                                         st.error(f"❌ {ex}")
                         with cc2:
                             if st.button("✖", key=f"{skey}_cancel",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 st.session_state.pop(f"{skey}_editing", None)
                                 st.rerun()
                     if st.session_state.get(f"{skey}_del"):
@@ -964,7 +964,7 @@ class ItemCatalogueUI:
                         with y2:
                             if st.button("Yes", type="primary",
                                          key=f"{skey}_del_yes",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 try:
                                     supabase.table("ItemSystems").delete()\
                                         .eq("system_id", sid).execute()
@@ -975,7 +975,7 @@ class ItemCatalogueUI:
                                     st.error(f"❌ {ex}")
                         with n2:
                             if st.button("Cancel", key=f"{skey}_del_no",
-                                         use_container_width=True):
+                                         width='stretch'):
                                 st.session_state.pop(f"{skey}_del", None)
                                 st.rerun()
         else:
@@ -998,7 +998,7 @@ class ItemCatalogueUI:
                             key=f"ui_new_assoc_price_{item_id}")
             if st.button("💾 Add", type="primary",
                          key=f"ui_new_assoc_save_{item_id}",
-                         use_container_width=True):
+                         width='stretch'):
                 chosen_sys = st.session_state.get(f"ui_new_assoc_sys_{item_id}")
                 new_p      = _num(st.session_state.get(f"ui_new_assoc_price_{item_id}"), 0.0)
                 if not chosen_sys:
@@ -1045,7 +1045,7 @@ class ItemCatalogueUI:
         with yc:
             if st.button("🗑️ Yes, delete", type="primary",
                          key="items_delete_confirm",
-                         use_container_width=True):
+                         width='stretch'):
                 failed = []
                 for label in chosen:
                     item    = label_to_item.get(label, {})
@@ -1066,7 +1066,7 @@ class ItemCatalogueUI:
                     st.rerun()
         with nc:
             if st.button("✖ Cancel", key="items_delete_cancel",
-                         use_container_width=True):
+                         width='stretch'):
                 st.session_state.pop("items_delete_select", None)
                 st.rerun()
 
@@ -1180,12 +1180,12 @@ class ItemCatalogueUI:
         with inv_col:
             if st.button("🧾 Create Invoice", type="primary",
                          key="items_create_invoice",
-                         use_container_width=True):
+                         width='stretch'):
                 self._push_items_to_document(mode="Invoice")
         with qout_col:
             if st.button("📋 Create Quotation",
                          key="items_create_qoutation",
-                         use_container_width=True):
+                         width='stretch'):
                 self._push_items_to_document(mode="Quotation")
 
     def _push_items_to_document(self, mode):
